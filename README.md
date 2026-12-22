@@ -20,6 +20,10 @@ lease questions.
 > **AI handles language. Code handles decisions.** The model drafts text and finds clauses.
 > Code verifies every quote, does all arithmetic, and decides every status.
 
+**Try it live:** <https://clearlease-0q2c.onrender.com> (live AI on Groq; demo logins are on the
+login page). It runs on Render's free plan, so the first visit after a quiet spell can take up to
+a minute to wake up.
+
 ---
 
 ## Setup
