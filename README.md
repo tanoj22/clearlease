@@ -229,4 +229,9 @@ PROTOTYPE_SPEC.md   Original prototype spec
 
 ## Time spent
 
-_To be filled in._
+| Part | Time |
+|---|---|
+| Problem statement decision | 30 min |
+| Backend | 2 hr |
+| Front-end design and deployment | 1 hr 30 min |
+| Final checks | 15 min |
