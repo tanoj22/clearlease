@@ -189,6 +189,12 @@ limits) for their copy of the demo; the page also lists the rules that never cha
 
 ## How AI is used, and how its output is checked
 
+![How ClearLease works: browser, API, rules and database, with the five-step AI pipeline](docs/architecture.svg)
+
+Plain actions go straight to the rules in `lifecycle.py` (no AI). Language tasks run through
+the pipeline above: code retrieves only what the model needs, the model (Groq `gpt-oss-120b`,
+falling back to `gpt-oss-20b`, or the mock) returns JSON, and code validates, verifies and decides.
+
 | Feature | The model does | Code checks |
 |---|---|---|
 | Request intake | Drafts title, room, category, urgency, and a missing-info prompt | Values outside the allowed lists are dropped; the tenant edits before submitting |

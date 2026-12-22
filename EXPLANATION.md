@@ -116,11 +116,26 @@ leases; and which local rules (for example in Massachusetts) apply to fines and 
 on their own; if most tenants ignore the confirmation, so auto-confirm decides everything; or
 if most disputes turn out not to be about the record at all.
 
-## 7. The prototype
+## 7. The prototype and how it works
 
-A FastAPI web app with a plain HTML/JS front end (no build step) and SQLite. Every visitor gets
-their own copy of a **synthetic** demo database. With no API key, AI answers are **simulated**
-and a yellow banner says so; the live deployment uses Groq's free tier.
+![ClearLease architecture: browser, API, rules and database, with the five-step AI pipeline](docs/architecture.svg)
+
+**How it works.** The browser talks to one FastAPI app. Plain actions (start work, mark
+completed, confirm, push back, change settings) go straight to the rules in `lifecycle.py`,
+which set every status using the numbers in `rules.yaml`; no AI is involved. Language tasks go
+through one pipeline in `ai.py`. First, code picks only what the model needs (lease clauses
+that share words with the question, or this unit's past requests). The model returns JSON,
+Pydantic checks its shape, `verify.py` checks every quote against its source, and code makes
+the decision. Any step can reject the model's output: the answer becomes "Your lease doesn't
+cover this", the fine is blocked, or the request stays a draft the tenant edits.
+
+**Models.** Open-weights `gpt-oss-120b` on Groq, falling back to `gpt-oss-20b` when the first is
+busy or fails. JSON mode, temperature 0, identical prompts answered from a cache, and one short
+retry on rate limits. With no API key, a rule-based mock returns the same shapes through the
+same checks. All calls go through one interface (`llm.py`), so changing provider is a setting.
+
+**Stack.** FastAPI, a plain HTML/JS front end (no build step) and SQLite. Every visitor gets
+their own copy of a **synthetic** demo database. It is deployed on Render's free plan.
 
 **Representative case (core workflow):** the manager marks "Fridge stains" completed with a
 note → its status becomes *Awaiting tenant confirmation*, not Completed → Leazy pops up for
