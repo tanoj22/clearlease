@@ -165,8 +165,10 @@ limits) for their copy of the demo; the page also lists the rules that never cha
   a busy model falls back to the next one in `LLM_MODEL`, and a short wait is retried once.
 - **Mock mode** uses rule-based stand-ins that return the same shapes, through the same checks.
 
-**Building the project:** written with an AI coding assistant. Its output was
-checked by the test suite, by walking the demo in a browser after each change, and by live
+**Building the project:** written with Claude Code (an AI coding assistant), for both the
+backend and the front end. Each feature went through the same loop: I wrote the spec, Claude
+Code built one step, ran the tests and checked it in a browser, and I reviewed it before the
+next step. Its output was checked by the test suite, by walking the demo in a browser after each change, and by live
 Groq runs of the lease, intake and fine features. One of those live runs caught a wrong
 "supported" fine (the bike case above), which led to the rule that the quoted sentence must
 itself set a fine.

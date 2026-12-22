@@ -140,11 +140,27 @@ live Groq runs of lease answers, seven fine cases and repeat detection; and brow
 walkthroughs at desktop and phone widths. One live run found a real bug: the bike fine came back
 "supported". The fix is the code rule above, now pinned by a test.
 
-## 8. AI use, reuse, and what is implemented, mocked or deferred
+## 8. How I used Claude Code, reuse, and what is implemented, mocked or deferred
 
-I used an AI coding assistant to write the code. I made the product decisions (the problem, the
-four promises, the AI/code split, the stack, the open-model choice) and checked its output with
-the tests, live runs and walkthroughs above. **Reused** from the Ledger prototype: `verify.py`,
+I used **Claude Code** (an AI coding assistant) to write the code. I made the product
+decisions: the problem, the four promises, the AI/code split, the stack and the open-model
+choice. The pipeline was the same for every feature:
+
+**I write the spec** (what to build, the rules, the edge cases) → **Claude Code builds one
+step** → **it runs the tests and checks the result in a browser** → **I review it and ask for
+changes** → **the next step starts only after that**.
+
+- **Backend:** the FastAPI API, the SQLite schema and seed data, the repair lifecycle rules, the
+  AI features with their mock versions, the Groq client (retry, cache, model fallback), and the
+  tests. It also debugged the live problems: Groq rate limits, a model that was no longer
+  available on my key, and the bike-fine bug.
+- **Frontend:** the tenant and manager pages from my layout spec, Leazy, the login page and
+  intro animation, the separate manager color, and the Settings page. Design changes were my
+  calls (for example the logo, and keeping the mascot only for the assistant); Claude Code made
+  them, then clicked through the flows at desktop and phone widths and checked for errors.
+- **Deployment:** the Render configuration, a production start test, and the push to GitHub.
+
+**Reused** from the Ledger prototype: `verify.py`,
 the `llm.py` provider interface (extended with Groq), the `rules.yaml` pattern, and its synthetic
 photos and repair history. The toy lease follows the clause topics and fine limits of a real
 Boston lease, rewritten with fictional names and no personal details.
