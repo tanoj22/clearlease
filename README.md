@@ -20,12 +20,62 @@ lease questions.
 > **AI handles language. Code handles decisions.** The model drafts text and finds clauses.
 > Code verifies every quote, does all arithmetic, and decides every status.
 
-**Try it live:** <https://clearlease-0q2c.onrender.com> (live AI on Groq; demo logins are on the
-login page). It runs on Render's free plan, so the first visit after a quiet spell can take up to
+**Try it live:** <https://clearlease-0q2c.onrender.com> (live AI on Groq; logins and things to try are in
+[How to try the demo](#how-to-try-the-demo)). It runs on Render's free plan, so the first visit after a quiet spell can take up to
 a minute to wake up.
 
-**Explanation** (decisions, AI checks, next steps; 3 pages): [EXPLANATION.md](EXPLANATION.md),
+**Explanation** (decisions, AI checks, next steps; 4 pages): [EXPLANATION.md](EXPLANATION.md),
 also as [ClearLease_Explanation.pdf](ClearLease_Explanation.pdf).
+
+---
+
+## How to try the demo
+
+Open the live link (or your local server). The login page looks like this:
+
+> **Log in** · Pick a demo account to look around.
+> **[Log in as Tenant]** **[Log in as Manager]** · or use the form: Email, Password
+
+Click **Log in as Tenant** or **Log in as Manager**, or type one of these into the form.
+The password is `demo123` for both:
+
+| Account | Who | Sees |
+|---|---|---|
+| `tenant@clearlease.demo` | Jordan Lee, Unit 4B | Their own unit only |
+| `manager@clearlease.demo` | Harbor Property Management | All 3 Harbor units (4B, 2A, 5C) |
+
+**See both sides.** ClearLease is one shared record seen from two sides. Do something as one
+role, click **Log out** in the top bar, log in as the other role, and you will see the result
+there. Your changes stay while the browser is open, across logins. Each browser gets its own
+copy of the demo data, so other visitors never see your changes. **Reset demo** in the top bar
+puts everything back. The tenant pages use a black top bar; the manager pages are green.
+
+### As the tenant (Jordan Lee)
+
+| Page | What it does | Try this |
+|---|---|---|
+| Home | Requests waiting for your answer, open requests, recent updates | Note the badge: two repairs are waiting for you to confirm |
+| Requests | Every request for unit 4B, with its full history | Open **Front door lock sticks** (marked completed by the manager) and choose **Confirm fixed**, **Partially fixed** or **Not fixed** (with a note and a photo) |
+| Requests | Reopen a finished repair | Open **Roaches in kitchen** (completed) and click **Reopen** with a note |
+| **+ New request** (on Home) | Report a problem with a photo; the AI drafts the title, room and urgency | Type "Water is dripping from the living room ceiling again after the rain". It spots that **MR-48213-1** is back and offers Reopen instead of a new request |
+| Fines | Each fine shows the lease clause behind it, checked word for word | Open the $100 trash fine, read **Why this fine**, then **Question this fine** |
+| Ask my lease | Answers that quote the lease, or say the lease doesn't cover it | Ask "Who pays for pest control?" (clause 21, Verified) and "Is there a gym I can use?" (not covered) |
+| Leazy (mascot, bottom right) | Pops up manager updates; confirm repairs, file requests and ask lease questions from one chat | Tell it "my bathroom fan is broken" and it drafts a request |
+
+### As the manager (Harbor PM)
+
+| Page | What it does | Try this |
+|---|---|---|
+| Home | New requests, tenant pushback, overdue requests, questioned fines | See **Ceiling leaks when it rains** and **Mice in pantry** under Tenant pushed back, with the tenant's notes |
+| Requests | All requests across the 3 units | **Start work** on **Loose cupboard door**, then open **Fridge stains** and **Mark completed** with a note. It becomes **Awaiting tenant confirmation**, never Completed: only the tenant can close it |
+| Fines | Issue a fine; code checks it against the lease first | Try $100 "Trash bags left in the hallway" (**Supported**, clause 11), $300 "Smoking on the balcony" (**Blocked**, over the clause 14 limit) and $75 "Didn't shovel the front steps" (**Blocked**, no clause) |
+| Repeat issues | Problems that came back, linked to the original request | See **Roaches back under the sink** linked to **Roaches in kitchen** |
+| Settings | Change the auto-confirm, overdue and repeat-window days within set limits | Set overdue to 14 days and watch more requests show as overdue on Home; **Back to defaults** undoes it |
+| Leazy | Pops up new requests, tenant pushback and questioned fines; answers lease questions | Open it after the tenant has pushed back on a repair |
+
+**One full loop to try:** as the manager, mark **Fridge stains** completed. Log out, log in as
+the tenant: Leazy asks whether it's fixed. Answer **Not fixed** with a note. Log back in as the
+manager: Home shows it under **Tenant pushed back**.
 
 ---
 
@@ -49,15 +99,8 @@ macOS / Linux: `python3.11 -m venv .venv && .venv/bin/pip install -r requirement
 Open <http://127.0.0.1:8000>. No API key needed: by default AI answers are simulated
 (`LLM_PROVIDER=mock`), and a yellow banner says so.
 
-**Demo logins** (also shown on the login page, with one-click buttons). Password `demo123`:
-
-| Account | Who | Sees |
-|---|---|---|
-| `tenant@clearlease.demo` | Jordan Lee, Unit 4B | Their own unit only |
-| `manager@clearlease.demo` | Harbor PM | All 3 Harbor units |
-
-Each browser gets its own copy of the demo database, so visitors never see each other's
-changes. **Reset demo** in the top bar restores the seed data.
+Log in with the one-click buttons or the demo accounts in
+[How to try the demo](#how-to-try-the-demo).
 
 ### Live AI (optional)
 
