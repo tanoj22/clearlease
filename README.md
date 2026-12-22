@@ -72,7 +72,7 @@ The server reads `.env` at startup (real environment variables win). `.env` is i
 .venv\Scripts\python -m pytest -q
 ```
 
-256 tests. They never read `.env` and never call Groq: a scripted fake model stands in.
+271 tests. They never read `.env` and never call Groq: a scripted fake model stands in.
 
 ### Deploy (Render)
 
@@ -134,6 +134,9 @@ same answers on the lease and fine examples, but the AI may word or link repeats
 - **Repeat issues:** recurrences reported in the last **90 days** count on the manager's Home.
 - The manager can never set a request to completed.
 
+The three numbers are defaults. A manager can change them on the **Settings** page (within set
+limits) for their copy of the demo; the page also lists the rules that never change.
+
 ## How AI is used, and how its output is checked
 
 | Feature | The model does | Code checks |
@@ -165,7 +168,7 @@ itself set a fine.
 
 **Implemented**
 - Tenant and manager views: Home, requests with timelines, new request with photo, fines,
-  Ask my lease, the manager's Repeat issues page.
+  Ask my lease, the manager's Repeat issues and Settings pages.
 - The full request lifecycle with tenant confirmation, auto-confirm, overdue and reopen.
 - Lease-checked fines with all four outcomes; blocked attempts are logged for the manager and
   never shown to the tenant; tenants can question a fine.
@@ -179,8 +182,7 @@ itself set a fine.
 - Demo "today" is fixed at 2026-12-20.
 
 **Deferred**
-- Manager Settings page (auto-confirm and overdue days, lease upload, read-only rules).
-  For now these live in `rules.yaml` and `sample_data/lease.md`.
+- Lease upload. The Settings page shows the sample lease; it can't be replaced yet.
 - Real accounts and sign-up (only the two demo logins exist).
 - Notifications outside the app (email, SMS).
 - Embedding-based retrieval, for many or long leases.

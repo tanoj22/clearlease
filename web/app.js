@@ -46,7 +46,7 @@ const reqTags = r => [
 // ---------------------------------------------------------------- nav / chrome
 const NAV = {
   tenant: [["home", "Home"], ["requests", "Requests"], ["fines", "Fines"], ["lease", "Ask my lease"]],
-  manager: [["home", "Home"], ["requests", "Requests"], ["fines", "Fines"], ["repeats", "Repeat issues"]],
+  manager: [["home", "Home"], ["requests", "Requests"], ["fines", "Fines"], ["repeats", "Repeat issues"], ["settings", "Settings"]],
 };
 function renderChrome(route) {
   $("#nav").innerHTML = NAV[role].map(([k, label]) =>
@@ -527,6 +527,50 @@ async function repeatsView() {
   main.querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => location.hash = `#/requests/${tr.dataset.id}`);
 }
 
+// ---------------------------------------------------------------- manager: settings
+async function settingsView(data) {
+  const st = data || await api("/api/settings");
+  const changed = st.fields.some(f => f.value !== f.default);
+  main.innerHTML = `
+    <div class="page-head"><div><h1>Settings</h1><p>The numbers behind the rules. The rules themselves are fixed.</p></div></div>
+    <form class="card settings" id="settings-form" novalidate>
+      ${st.fields.map(f => `<label class="field setting">
+        <span>${esc(f.label)}</span>
+        <small class="muted">${esc(f.help)}</small>
+        <span class="days"><input type="number" name="${esc(f.key)}" value="${esc(f.value)}" min="${f.min}" max="${f.max}" step="1" inputmode="numeric" required> days</span>
+        <small class="muted">${f.value === f.default ? `Default` : `Default is ${esc(f.default)}`} · ${f.min} to ${f.max}</small>
+      </label>`).join("")}
+      <div class="settings-actions">
+        <button class="btn" type="submit">Save</button>
+        ${changed ? `<button class="btn ghost" type="button" id="settings-reset">Back to defaults</button>` : ""}
+      </div>
+      <p class="small muted">Changes apply to this demo right away. A shorter auto-confirm window closes waiting repairs that are past it; a longer one doesn't reopen anything.</p>
+    </form>
+    <h2 class="section-title">Rules that never change</h2>
+    <div class="card"><ul class="fixed-rules">${st.fixed_rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>
+    <h2 class="section-title">Lease</h2>
+    <div class="card"><b>${esc(st.lease.name)}</b><div class="small muted">${esc(st.lease.clauses)} clauses. Lease answers and fine checks quote it. Uploading your own lease isn't part of this demo.</div></div>`;
+  const form = $("#settings-form");
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const body = {};
+    for (const f of st.fields) {
+      const v = Number(form[f.key].value);
+      if (!Number.isInteger(v) || v < f.min || v > f.max) { toast(`${f.label} must be a whole number from ${f.min} to ${f.max}.`, true); form[f.key].focus(); return; }
+      body[f.key] = v;
+    }
+    try { await saveSettings(body); toast("Settings saved."); } catch (err) { toast(err.message, true); }
+  };
+  const reset = $("#settings-reset");
+  if (reset) reset.onclick = async () => { try { await saveSettings({ reset: true }); toast("Back to defaults."); } catch (err) { toast(err.message, true); } };
+}
+async function saveSettings(body) {
+  const st = await api("/api/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  st.fields.forEach(f => { S[f.key] = f.value; });
+  await settingsView(st);
+  refreshAssistant();
+}
+
 // ---------------------------------------------------------------- router
 async function route() {
   const raw = location.hash.replace(/^#\/?/, "") || "home";
@@ -543,6 +587,7 @@ async function route() {
       if (page === "home") return await managerHome();
       if (page === "fines") return await managerFines();
       if (page === "repeats") return await repeatsView();
+      if (page === "settings") return await settingsView();
       location.hash = "#/home"; return;
     }
     if (page === "home") return await tenantHome();

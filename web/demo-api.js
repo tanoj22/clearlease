@@ -8,7 +8,24 @@
 // this browser session and is never shared with another visitor.
 {
 const SEED = window.CLEARLEASE_SEED;
-const TODAY = "2026-12-20", AUTO_DAYS = 7, STALE_DAYS = 30, REPEAT_WINDOW = 90;
+const TODAY = "2026-12-20";
+// Mirrors api.py EDITABLE / FIXED_RULES. The manager's overrides live in db.settings.
+const EDITABLE = {
+  auto_confirm_after_days: [7, 1, 30, "Auto-confirm after", 'Days a tenant has to answer "Is it fixed?" before a completed repair closes as Auto-confirmed.'],
+  stale_after_days: [30, 1, 365, "Overdue after", "Days a submitted or in-progress request can go without a status change before it is flagged Overdue."],
+  repeat_issue_window_days: [90, 7, 365, "Repeat-issue window", "How far back Home counts repeat issues."],
+};
+const FIXED_RULES = [
+  "Only the tenant can confirm a repair. A manager can mark work completed, never set it to Completed.",
+  'Auto-confirmed repairs are labeled "Auto-confirmed (no tenant response)", never shown as tenant-confirmed.',
+  "A fine needs a lease clause, and can't exceed the clause's maximum. Code compares the amounts; the AI never does.",
+  "Every lease quote is checked word for word against the lease. No verified quote, no answer.",
+  "A problem that comes back is linked to the original request instead of starting from zero.",
+];
+const setting = k => db.settings?.[k] ?? EDITABLE[k][0];
+const settingsView = () => ({
+  fields: Object.entries(EDITABLE).map(([key, [def, min, max, label, help]]) => ({ key, label, help, value: setting(key), default: def, min, max })),
+  fixed_rules: FIXED_RULES, lease: { name: "Sample lease (sample_data/lease.md)", clauses: db.clauses.length } });
 const CO = SEED.company, MANAGER = CO.manager_name, COMPANY = CO.name, PHONE = CO.emergency_phone;
 const PASSWORD = "demo123", STORE = "clearlease-demo";
 const LABELS = { submitted: "Submitted", in_progress: "In progress", awaiting_confirmation: "Awaiting your confirmation",
@@ -61,6 +78,7 @@ const last = (list, type) => [...list].reverse().find(e => e.type === type);
 function autoConfirm() {
   for (const r of db.requests.filter(r => r.status === "awaiting_confirmation")) {
     const m = last(evs(r.id), "marked_completed");
+    const AUTO_DAYS = setting("auto_confirm_after_days");
     if (m && days(m.date, TODAY) > AUTO_DAYS) {
       r.status = "completed";
       addEvent(r.id, addDays(m.date, AUTO_DAYS), "system", "auto_confirmed", `No tenant response ${AUTO_DAYS} days after it was marked completed.`);
@@ -75,7 +93,7 @@ function displayStatus(r) {
 function overdue(r) {
   if (!["submitted", "in_progress"].includes(r.status)) return false;
   const ch = evs(r.id).filter(e => ["submitted", "in_progress", "reopened"].includes(e.type));
-  return days(ch.length ? ch.at(-1).date : r.created_at, TODAY) > STALE_DAYS;
+  return days(ch.length ? ch.at(-1).date : r.created_at, TODAY) > setting("stale_after_days");
 }
 function repeats() {
   const rows = [];
@@ -236,7 +254,7 @@ async function handle(method, path, body) {
     return { user: u ? me(u) : null, demo_accounts: db.users.map(x => ({ email: x.email, role: x.role, name: x.name })), demo_password: PASSWORD,
       unit, company: u ? COMPANY : null, manager_name: u ? MANAGER : null, emergency_phone: u ? PHONE : null, today: TODAY, mock: true,
       rooms: ROOMS, categories: CATEGORIES, urgencies: ["emergency", "urgent", "routine"], labels: LABELS,
-      auto_confirm_after_days: AUTO_DAYS, stale_after_days: STALE_DAYS, repeat_issue_window_days: REPEAT_WINDOW, demo_backend: true };
+      auto_confirm_after_days: setting("auto_confirm_after_days"), stale_after_days: setting("stale_after_days"), repeat_issue_window_days: setting("repeat_issue_window_days"), demo_backend: true };
   }
   if (method === "POST" && p === "/api/login") {
     const x = db.users.find(y => y.email.toLowerCase() === String(f.email || "").trim().toLowerCase());
@@ -335,7 +353,7 @@ async function handle(method, path, body) {
     return { status: r.status };
   }
   if (method === "GET" && p === "/api/repeats") {
-    const all = repeats().filter(x => units.includes(req(x.original_id).unit_id)); return q.get("window") ? all.filter(x => days(x.recurrence_date, TODAY) <= REPEAT_WINDOW) : all;
+    const all = repeats().filter(x => units.includes(req(x.original_id).unit_id)); return q.get("window") ? all.filter(x => days(x.recurrence_date, TODAY) <= setting("repeat_issue_window_days")) : all;
   }
   if (method === "GET" && p === "/api/fines") return db.fines.filter(x => units.includes(x.unit_id) && (role === "manager" || x.status !== "blocked")).map(fineOut).reverse();
   if (method === "POST" && (m = p.match(/^\/api\/fines\/(\d+)\/question$/))) {
@@ -369,6 +387,19 @@ async function handle(method, path, body) {
       status: "issued", outcome: r.outcome, clause_id: c.id, clause_quote: r.outcome === "vague" ? c.text.split(/(?<=\.)\s/)[0] : r.clause_quote,
       verified: 1, explanation: r.explanation || `Your property manager relied on clause ${c.number}, ${c.title}, for this fine.`, tenant_note: null };
     db.fines.push(fine); return fineOut(fine);
+  }
+  if (method === "GET" && p === "/api/settings") { only("manager"); return settingsView(); }
+  if (method === "PUT" && p === "/api/settings") {
+    only("manager");
+    if (f.reset) { db.settings = {}; return settingsView(); }
+    const next = {};
+    for (const [k, v] of Object.entries(f)) {
+      if (!EDITABLE[k]) throw new Bad(`${k} can't be changed.`);
+      const [, min, max, label] = EDITABLE[k];
+      if (!Number.isInteger(v) || v < min || v > max) throw new Bad(`${label} must be a whole number from ${min} to ${max}.`);
+      next[k] = v;
+    }
+    db.settings = { ...(db.settings || {}), ...next }; autoConfirm(); return settingsView();
   }
   if (method === "GET" && p === "/api/lease") return db.clauses;
   if (method === "POST" && p === "/api/lease/ask") { if (!f.question?.trim()) throw new Bad("Ask a question first."); return askLease(f.question); }

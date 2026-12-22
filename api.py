@@ -20,6 +20,7 @@ import time
 import uuid
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 import json
 
@@ -126,7 +127,7 @@ def conn(request: Request):
         new_session_db(request.state.sid)
     c = db.connect(path)
     try:
-        s = lc.load_settings()
+        s = settings_for(c)
         lc.auto_confirm(c, s["as_of_date"], s["auto_confirm_after_days"])
         yield c
         c.commit()
@@ -202,7 +203,7 @@ def names(c, r) -> dict:
 
 
 def request_summary(c, r) -> dict:
-    s = lc.load_settings()
+    s = settings_for(c)
     who = names(c, r)
     evs = db.events(c, r["id"])
     last = evs[-1] if evs else None
@@ -228,8 +229,8 @@ class Login(BaseModel):
 
 @app.get("/api/state")
 def state(request: Request):
-    s = lc.load_settings()
     with conn(request) as c:
+        s = settings_for(c)
         user = current_user(c)
         out = {"user": me(c, user) if user else None,
                "demo_accounts": [{"email": u["email"], "role": u["role"], "name": u["name"]} for u in USERS],
@@ -301,8 +302,8 @@ def get_request(request: Request, request_id: str):
 
 @app.get("/api/repeats")
 def repeats(request: Request, window: int = 0):
-    s = lc.load_settings()
     with conn(request) as c:
+        s = settings_for(c)
         user = require_user(c)
         ids = {r["id"] for r in db.list_requests(c, visible_units(c, user))}
         rows = (lc.repeat_issues(c, s["as_of_date"], s.get("repeat_issue_window_days", 90)) if window
@@ -311,6 +312,69 @@ def repeats(request: Request, window: int = 0):
         for x in out:
             x["recurrence_title"] = db.get_request(c, x["recurrence_id"])["title"]
     return out
+
+
+# --- settings (manager) ------------------------------------------------------------------
+# The numbers a manager may change, with their allowed range. Everything else in rules.yaml,
+# and every rule below, is fixed in code.
+EDITABLE = {
+    "auto_confirm_after_days": (1, 30, "Auto-confirm after",
+                                "Days a tenant has to answer \"Is it fixed?\" before a completed repair closes as Auto-confirmed."),
+    "stale_after_days": (1, 365, "Overdue after",
+                         "Days a submitted or in-progress request can go without a status change before it is flagged Overdue."),
+    "repeat_issue_window_days": (7, 365, "Repeat-issue window",
+                                 "How far back Home counts repeat issues."),
+}
+FIXED_RULES = [
+    "Only the tenant can confirm a repair. A manager can mark work completed, never set it to Completed.",
+    "Auto-confirmed repairs are labeled \"Auto-confirmed (no tenant response)\", never shown as tenant-confirmed.",
+    "A fine needs a lease clause, and can't exceed the clause's maximum. Code compares the amounts; the AI never does.",
+    "Every lease quote is checked word for word against the lease. No verified quote, no answer.",
+    "A problem that comes back is linked to the original request instead of starting from zero.",
+]
+
+
+def settings_for(c) -> dict:
+    """rules.yaml, with this demo copy's manager overrides on top."""
+    s = lc.load_settings()
+    s.update({k: v for k, v in db.setting_overrides(c).items() if k in EDITABLE})
+    return s
+
+
+def settings_view(c) -> dict:
+    s, base = settings_for(c), lc.load_settings()
+    n = c.execute("SELECT COUNT(*) FROM lease_clauses").fetchone()[0]
+    return {"fields": [{"key": k, "label": label, "help": help_, "value": s[k], "default": base[k], "min": lo, "max": hi}
+                       for k, (lo, hi, label, help_) in EDITABLE.items()],
+            "fixed_rules": FIXED_RULES, "lease": {"name": "Sample lease (sample_data/lease.md)", "clauses": n}}
+
+
+@app.get("/api/settings")
+def get_settings(request: Request):
+    with conn(request) as c:
+        require_user(c, "manager")
+        return settings_view(c)
+
+
+@app.put("/api/settings")
+def put_settings(request: Request, body: dict[str, Any]):
+    with conn(request) as c:
+        require_user(c, "manager")
+        if body.get("reset"):
+            db.clear_settings(c)
+            return settings_view(c)
+        values = {}
+        for k, v in body.items():
+            if k not in EDITABLE:
+                raise HTTPException(400, f"{k} can't be changed.")
+            lo, hi, label, _ = EDITABLE[k]
+            if isinstance(v, bool) or not isinstance(v, int) or not lo <= v <= hi:
+                raise HTTPException(400, f"{label} must be a whole number from {lo} to {hi}.")
+            values[k] = v
+        db.save_settings(c, values)
+        s = settings_for(c)
+        lc.auto_confirm(c, s["as_of_date"], s["auto_confirm_after_days"])  # a shorter window applies now
+        return settings_view(c)
 
 
 # --- assistant: notifications (plain code) and chat (AI, step 4) ------------------------

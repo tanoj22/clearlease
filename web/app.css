@@ -95,7 +95,7 @@ main { padding: 30px 36px 70px; max-width: 1120px; width: 100%; outline: none; }
 
 label.field { display: block; font-weight: 600; font-size: 14px; margin-bottom: 14px; }
 label.field span { display: block; margin-bottom: 6px; }
-input[type=text], input[type=email], input[type=password], select, textarea { width: 100%; border: 1px solid #cfd2dc; border-radius: 10px; padding: 10px 12px;
+input[type=text], input[type=email], input[type=password], input[type=number], select, textarea { width: 100%; border: 1px solid #cfd2dc; border-radius: 10px; padding: 10px 12px;
        background: #fff; font-size: 16px; min-height: 44px; }
 textarea { resize: vertical; line-height: 1.5; }
 input[type=file] { font-size: 14px; }
@@ -365,3 +365,11 @@ html.intro .login.enter > * { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .mascot-svg .eyes, .asst-bubble.pop, .asst-panel, .anote.flash { animation: none; }
 }
+
+/* manager settings */
+.settings { display: grid; gap: 4px; max-width: 640px; }
+.setting small { display: block; font-weight: 400; font-size: 13px; }
+.setting .days { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; font-weight: 500; }
+.setting .days input { width: 96px; }
+.settings-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 4px; }
+.fixed-rules { margin: 0; padding-left: 20px; display: grid; gap: 8px; }

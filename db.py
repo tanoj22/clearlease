@@ -37,6 +37,10 @@ CREATE TABLE IF NOT EXISTS session_meta (
     key   TEXT PRIMARY KEY,
     value TEXT
 );
+CREATE TABLE IF NOT EXISTS settings (   -- manager overrides of rules.yaml for this demo copy
+    key   TEXT PRIMARY KEY,
+    value INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS requests (
     id                TEXT PRIMARY KEY,
     unit_id           TEXT NOT NULL REFERENCES units(id),
@@ -93,6 +97,20 @@ def connect(path: Path | str | None = None) -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
     return conn
+
+
+# --- settings ------------------------------------------------------------------
+def setting_overrides(conn: sqlite3.Connection) -> dict[str, int]:
+    return {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM settings")}
+
+
+def save_settings(conn: sqlite3.Connection, values: dict[str, int]) -> None:
+    conn.executemany("INSERT INTO settings (key, value) VALUES (?, ?) "
+                     "ON CONFLICT(key) DO UPDATE SET value = excluded.value", values.items())
+
+
+def clear_settings(conn: sqlite3.Connection) -> None:
+    conn.execute("DELETE FROM settings")
 
 
 # --- lease ---------------------------------------------------------------------
