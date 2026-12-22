@@ -24,6 +24,9 @@ lease questions.
 login page). It runs on Render's free plan, so the first visit after a quiet spell can take up to
 a minute to wake up.
 
+**Explanation** (decisions, AI checks, next steps; 3 pages): [EXPLANATION.md](EXPLANATION.md),
+also as [ClearLease_Explanation.pdf](ClearLease_Explanation.pdf).
+
 ---
 
 ## Setup
@@ -58,8 +61,8 @@ changes. **Reset demo** in the top bar restores the seed data.
 
 ### Live AI (optional)
 
-Live AI runs on [Groq](https://console.groq.com) (hosted open-weights models). Copy
-`.env.example` to `.env` and put your key in it:
+Live AI runs on [Groq](https://console.groq.com) (hosted open-weights models). A free Groq
+account is enough; no paid service is needed. Copy `.env.example` to `.env` and put your key in it:
 
 ```
 LLM_PROVIDER=groq
@@ -168,6 +171,15 @@ Groq runs of the lease, intake and fine features. One of those live runs caught 
 "supported" fine (the bike case above), which led to the rule that the quoted sentence must
 itself set a fine.
 
+**Prior work reused:**
+- From this project's first version, the Renter Evidence Ledger prototype (see below):
+  `verify.py` (quote checking) is reused for lease and request quotes; `llm.py` (one provider interface with a mock
+  default) was extended with Groq; the `rules.yaml` pattern (every threshold in one file) was
+  kept; its synthetic photos and repair history were mapped into the portal's seed data.
+- The toy lease follows the clause topics and fine limits of a real Boston lease, rewritten in
+  plain language with fictional names. None of the real lease's personal details are included.
+- Open-source libraries listed under Dependencies. No other code was copied in.
+
 ## Implemented, mocked, deferred
 
 **Implemented**
@@ -226,6 +238,22 @@ tests/              pytest suite
 DESIGN.md           Portal design spec
 PROTOTYPE_SPEC.md   Original prototype spec
 ```
+
+## What I would investigate next
+
+1. **Repeat detection recall.** Live, it linked 3 of 4 rewordings of the same leak. Next: a
+   set of real-world rewordings, measured recall and false links, then decide whether to add
+   embeddings or a second check.
+2. **Lease upload.** Turn a PDF lease into numbered clauses, have code find each maximum fine,
+   and ask the manager to confirm them before fines can use the lease.
+3. **Local law.** Check fines, entry notices and repair times against state rules (for
+   example Massachusetts), not only against the lease.
+4. **Auto-confirm in practice.** How often tenants answer within 7 days, whether a reminder
+   before closing changes that, and whether managers try to game the window.
+5. **Model choice.** Compare the two open models (and others on Groq) on the fine and lease
+   checks for accuracy, speed and rate-limit headroom, using the 30 example questions as a start.
+6. **Import history.** Bring back the prototype's pipeline so a tenant can start from existing
+   landlord emails and portal pages.
 
 ## Time spent
 
