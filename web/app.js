@@ -31,9 +31,11 @@ function toast(msg, err = false) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = "toast", 2600);
 }
 
+// Status wording for whoever is logged in: the manager waits on the tenant, the tenant is asked.
+const statusText = key => role === "manager" && key === "awaiting_confirmation"
+  ? "Awaiting tenant confirmation" : (S.labels[key] ?? key);
 const pill = (key, label) => {
-  let text = label ?? S.labels[key] ?? key;
-  if (role === "manager" && key === "awaiting_confirmation") text = "Awaiting tenant confirmation";
+  const text = role === "manager" && key === "awaiting_confirmation" ? statusText(key) : (label ?? statusText(key));
   return `<span class="pill ${esc(key)}">${esc(text)}</span>`;
 };
 const urgencyTag = u => u === "routine" ? "" : `<span class="tag ${esc(u)}">${esc(cap(u))}</span>`;
@@ -92,7 +94,7 @@ function bindActions(scope, after) {
 async function run(id, action, extra, after) {
   try {
     const r = await post(`/api/requests/${encodeURIComponent(id)}/actions`, { action, role, ...extra });
-    toast(`${id}: ${S.labels[r.status] ?? r.status}`);
+    toast(`${id}: ${statusText(r.status)}`);
     after(); refreshAssistant();
   } catch (e) { toast(e.message, true); }
 }
@@ -823,7 +825,7 @@ async function startWork(n) {
   try {
     const r = await post(`/api/requests/${encodeURIComponent(n.request_id)}/actions`, { action: "start" });
     asst.msgs.push({ bot: true, text: `“${n.title}” is in progress. ${n.by} can see it now.`, link: [`#/requests/${n.request_id}`, "View request"] });
-    toast(`${n.request_id}: ${S.labels[r.status] ?? r.status}`);
+    toast(`${n.request_id}: ${statusText(r.status)}`);
     await refreshAssistant(); route();
   } catch (e) { toast(e.message, true); }
 }
