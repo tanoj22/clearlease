@@ -142,7 +142,7 @@ walkthroughs at desktop and phone widths. One live run found a real bug: the bik
 
 ## 8. How I used Claude Code, reuse, and what is implemented, mocked or deferred
 
-I used **Claude Code** (an AI coding assistant) to write the code. I made the product
+I used **Claude Code** to write the code. I made the product
 decisions: the problem, the four promises, the AI/code split, the stack and the open-model
 choice. The pipeline was the same for every feature:
 
