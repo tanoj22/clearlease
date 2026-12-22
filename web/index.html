@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearLease</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-in"><span class="logo xl"></span><b>ClearLease</b><span>Make your property management easier.</span></div>
+</div>
+<script>
+// Intro: plays on every page load, about two and a half seconds, skipped by any click or key.
+(function () {
+  var el = document.getElementById("splash");
+  document.documentElement.classList.add("intro");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var finish = function () {
+    if (!el.isConnected || el.classList.contains("out")) return;
+    el.classList.add("out");
+    document.documentElement.classList.remove("intro");
+    setTimeout(function () { el.remove(); }, 550);
+    removeEventListener("pointerdown", finish); removeEventListener("keydown", finish);
+  };
+  addEventListener("pointerdown", finish); addEventListener("keydown", finish);
+  setTimeout(finish, reduce ? 1200 : 2500);
+})();
+</script>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div><b>ClearLease</b><span id="company"></span></div>
+  </div>
+  <div class="unit" id="unit"></div>
+  <div class="account" id="account" hidden>
+    <span class="who" id="who"></span>
+    <button class="topbtn" id="reset" title="Put this browser session's data back to the seeded demo">Reset demo</button>
+    <button class="topbtn" id="logout">Log out</button>
+  </div>
+</header>
+<div class="demo" id="demo" hidden>Demo mode: no API key set, so AI responses are simulated. Live AI runs on Groq.</div>
+
+<div class="shell" id="shell">
+  <aside class="side" id="side">
+    <nav id="nav"></nav>
+    <div class="side-foot"><p id="today"></p></div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+[
+  {
+    "file": "corrupted.jpg",
+    "issue_id": "I1",
+    "user_entered_date": null
+  },
+  {
+    "file": "future.jpg",
+    "issue_id": "I1",
+    "user_entered_date": null
+  },
+  {
+    "file": "before_thread.jpg",
+    "issue_id": "I1",
+    "user_entered_date": null
+  }
+]

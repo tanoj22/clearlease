@@ -1,0 +1,9 @@
+# secrets: the real key lives here, never in git
+.env
+
+# local data, rebuilt on start
+data/
+exports/
+.venv/
+__pycache__/
+.pytest_cache/

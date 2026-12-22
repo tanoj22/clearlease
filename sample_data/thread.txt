@@ -1,0 +1,220 @@
+Message-ID: <m01@thread.example>
+From: Jordan Lee <jordan.lee@example.com>
+To: Harbor Property Management <maintenance@harborpm.example>
+Date: Thu, 03 Sep 2026 08:42:00 -0400
+Subject: Unit 4B - roaches in kitchen
+
+Hi,
+
+I'm seeing roaches in the kitchen, mostly under the sink and behind the stove. It started a few days ago and it's getting worse. Can you send someone?
+
+Thanks,
+Jordan Lee
+Unit 4B
+
+------------------------------------------------------------
+
+Message-ID: <m02@thread.example>
+From: Jordan Lee <jordan.lee@example.com>
+To: Harbor Property Management <maintenance@harborpm.example>
+Date: Fri, 04 Sep 2026 19:05:00 -0400
+Subject: Unit 4B - fridge
+
+Hi,
+
+Separate issue: the fridge has dark stains on the inside shelves and around the door seal that don't come off with cleaning. Photo attached.
+
+Jordan Lee
+Unit 4B
+
+------------------------------------------------------------
+
+Message-ID: <m03@thread.example>
+From: Harbor Property Management <maintenance@harborpm.example>
+To: Jordan Lee <jordan.lee@example.com>
+Date: Sat, 05 Sep 2026 14:20:00 -0400
+Subject: RE: Unit 4B - roaches in kitchen
+
+Hello Jordan,
+
+The extermination was completed this morning in your kitchen. Please let us know if you have any other concerns.
+
+Harbor Property Management
+
+------------------------------------------------------------
+
+Message-ID: <m04@thread.example>
+From: Harbor Property Management <maintenance@harborpm.example>
+To: Jordan Lee <jordan.lee@example.com>
+Date: Sun, 06 Sep 2026 10:02:00 -0400
+Subject: RE: Unit 4B - fridge
+
+Hello Jordan,
+
+Thanks for the photo. We’re sorry about the condition of the appliance. We will replace the fridge.
+
+Harbor Property Management
+
+------------------------------------------------------------
+
+Message-ID: <m05@thread.example>
+From: Jordan Lee <jordan.lee@example.com>
+To: Harbor Property Management <maintenance@harborpm.example>
+Date: Tue, 15 Sep 2026 18:30:00 -0400
+Subject: Unit 4B - cupboard door
+
+Hi,
+
+The cupboard door to the left of the kitchen sink is loose and hangs off its top hinge. Photo attached. Could someone come tighten or replace the hinge?
+
+Jordan Lee
+Unit 4B
+
+------------------------------------------------------------
+
+Message-ID: <m06@thread.example>
+From: Jordan Lee <jordan.lee@example.com>
+To: Harbor Property Management <maintenance@harborpm.example>
+Date: Tue, 20 Oct 2026 07:55:00 -0400
+Subject: Unit 4B - heater not working
+
+Hi,
+
+The heater in the living room is not working. It's been cold the last two nights and the unit doesn't turn on at all.
+
+Jordan Lee
+Unit 4B
+
+------------------------------------------------------------
+
+Message-ID: <m07@thread.example>
+From: Harbor Property Management <maintenance@harborpm.example>
+To: Jordan Lee <jordan.lee@example.com>
+Date: Wed, 21 Oct 2026 11:15:00 -0400
+Subject: RE: Unit 4B - heater not working
+
+Hello Jordan,
+
+Can you send us a photo of the thermostat display so our technician can take a look before the visit?
+
+Harbor Property Management
+
+------------------------------------------------------------
+
+Message-ID: <m08@thread.example>
+From: Jordan Lee <jordan.lee@example.com>
+To: Harbor Property Management <maintenance@harborpm.example>
+Date: Thu, 22 Oct 2026 09:03:00 -0400
+Subject: RE: Unit 4B - heater not working
+
+Hi,
+
+Photo of the thermostat attached. The display is blank.
+
+Jordan Lee
+
+------------------------------------------------------------
+
+Message-ID: <m09@thread.example>
+From: Harbor Property Management <maintenance@harborpm.example>
+To: Jordan Lee <jordan.lee@example.com>
+Date: Wed, 28 Oct 2026 16:40:00 -0400
+Subject: RE: Unit 4B - heater not working
+
+Hello Jordan,
+
+Our technician fixed it today. The heater should be working now.
+
+Harbor Property Management
+
+------------------------------------------------------------
+
+Message-ID: <m10@thread.example>
+From: Jordan Lee <jordan.lee@example.com>
+To: Harbor Property Management <maintenance@harborpm.example>
+Date: Fri, 30 Oct 2026 20:12:00 -0400
+Subject: RE: Unit 4B - heater not working
+
+Hi,
+
+I confirmed the heater is working now. Thanks for the quick fix.
+
+Jordan Lee
+
+------------------------------------------------------------
+
+Message-ID: <m11@thread.example>
+From: Jordan Lee <jordan.lee@example.com>
+To: Harbor Property Management <maintenance@harborpm.example>
+Date: Mon, 02 Nov 2026 21:47:00 -0500
+Subject: Unit 4B - mice in pantry
+
+Hi,
+
+There are mice in the pantry. I found droppings on the shelves and a chewed cereal box this evening.
+
+Jordan Lee
+Unit 4B
+
+------------------------------------------------------------
+
+Message-ID: <m12@thread.example>
+From: Harbor Property Management <maintenance@harborpm.example>
+To: Jordan Lee <jordan.lee@example.com>
+Date: Thu, 05 Nov 2026 13:30:00 -0500
+Subject: RE: Unit 4B - mice in pantry
+
+Hello Jordan,
+
+Traps have been placed in the pantry, so the mouse issue has been taken care of. We consider this matter resolved.
+
+Harbor Property Management
+
+------------------------------------------------------------
+
+Message-ID: <m13@thread.example>
+From: Harbor Property Management <maintenance@harborpm.example>
+To: Jordan Lee <jordan.lee@example.com>
+Date: Tue, 01 Dec 2026 09:00:00 -0500
+Subject: Rent payment receipt - December 2026
+
+Hello Jordan,
+
+This confirms we received your December 2026 rent payment for Unit 4B.
+
+Amount: $1,850.00
+Date received: December 1, 2026
+Confirmation number: HPM-2026-12-4B-0193
+
+Thank you,
+Harbor Property Management
+
+------------------------------------------------------------
+
+Message-ID: <m14@thread.example>
+From: Jordan Lee <jordan.lee@example.com>
+To: Harbor Property Management <maintenance@harborpm.example>
+Date: Tue, 01 Dec 2026 10:15:00 -0500
+Subject: RE: Unit 4B - fridge
+
+Hi,
+
+Still waiting on the new fridge. Also the roaches are back under the sink.
+
+Jordan Lee
+Unit 4B
+
+------------------------------------------------------------
+
+Message-ID: <m15@thread.example>
+From: Jordan Lee <jordan.lee@example.com>
+To: Harbor Property Management <maintenance@harborpm.example>
+Date: Mon, 14 Dec 2026 07:40:00 -0500
+Subject: Unit 4B - living room ceiling leak
+
+Hi,
+
+The living room ceiling leak is back. It leaked again during last night's rain.
+
+Jordan Lee
+Unit 4B

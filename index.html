@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renter Evidence Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1c1a; --muted: #6b6862; --line: #e4e1da;
+    --soft: #efede8; --accent: #2343d9; --cobalt: #2343d9; --marker: #ffd84a; --red: #e0322b;
+    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+    --conflict: #c2412d; --conflict_unverified: #d9822b; --promise_outstanding: #b8860b;
+    --no_response: #6d5fa8; --completed_unconfirmed: #2f6fb0; --open: #6b7280; --resolved: #2e8b57;
+    --radius: 10px;
+    font-family: var(--sans);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.5; }
+  code, .mono { font-family: var(--mono); font-size: 12px; }
+
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 28px; background: var(--panel);
+           border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  header h1 { font-family: "Space Grotesk", var(--sans); font-size: 18px; margin: 0; letter-spacing: -0.02em; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  header .spacer { flex: 1; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+          background: var(--soft); color: var(--muted); font-size: 12px; white-space: nowrap; }
+  nav { display: flex; gap: 4px; }
+  nav button { border: 0; background: none; padding: 7px 12px; border-radius: 8px; font: inherit;
+               color: var(--muted); cursor: pointer; }
+  nav button.active { background: var(--soft); color: var(--ink); font-weight: 600; }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 22px 28px 60px; }
+  .view { display: none; } .view.active { display: block; }
+
+  .counts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .count { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel);
+           border: 1px solid var(--line); border-radius: var(--radius); font-size: 13px; }
+  .count b { font-size: 16px; }
+
+  .layout { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+  .list { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 76px;
+          max-height: calc(100vh - 96px); overflow: auto; padding-right: 2px; }
+  .item { text-align: left; border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius);
+          padding: 11px 13px; cursor: pointer; font: inherit; color: inherit; display: grid;
+          grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .item:hover { border-color: #cfcbc2; }
+  .item.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .item .title { font-weight: 600; }
+  .item .meta { color: var(--muted); font-size: 12px; grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
+  .item .days { color: var(--muted); font-size: 12px; text-align: right; }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+          padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; }
+  .panel + .panel { margin-top: 16px; }
+  .detail h2 { margin: 0 0 4px; font-size: 21px; letter-spacing: -0.01em; }
+  .detail .idline { color: var(--muted); font-size: 13px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .why { margin: 16px 0 0; padding: 12px 14px; background: var(--soft); border-radius: 8px; }
+  .why span { color: var(--muted); font-size: 12px; display: block; margin-bottom: 2px; text-transform: uppercase; letter-spacing: .04em; }
+  .stats { display: flex; gap: 28px; margin-top: 16px; flex-wrap: wrap; }
+  .stat .k { color: var(--muted); font-size: 12px; } .stat .v { font-size: 18px; font-weight: 600; }
+
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 14px; }
+
+  .timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+  .timeline::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+  .ev { position: relative; padding: 0 0 18px 30px; }
+  .ev:last-child { padding-bottom: 0; }
+  .ev .node { position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%;
+              background: var(--panel); border: 3px solid var(--muted); }
+  .ev.tenant .node { border-color: var(--accent); }
+  .ev.landlord .node { border-color: var(--conflict); }
+  .ev.photo .node { border-color: var(--completed_unconfirmed); border-radius: 4px; }
+  .ev .head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .ev .date { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .ev .what { color: var(--ink); }
+  .ev .src { margin-left: auto; }
+  .ev blockquote { margin: 6px 0 0; padding: 8px 12px; border-left: 3px solid var(--line); background: #fbfaf8;
+                   border-radius: 0 6px 6px 0; color: #34322e; }
+  .srcchip { display: inline-flex; gap: 5px; align-items: center; font-size: 11px; color: var(--muted);
+             border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; background: var(--panel); }
+  .srcchip.verified::before { content: "✓"; color: var(--resolved); font-weight: 700; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  .trust { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+  .trust.exif { background: #e3f1e9; color: #22663f; }
+  .trust.user_entered { background: #fbeedd; color: #8a5414; }
+  .trust.none { background: #f3e3e0; color: #8f2f22; }
+  .note { color: var(--muted); font-size: 12px; }
+
+  .excluded { margin: 0; padding-left: 18px; color: var(--muted); }
+  .empty { color: var(--muted); font-style: italic; }
+
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .metric { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .metric .v { font-size: 26px; font-weight: 700; } .metric .k { color: var(--muted); font-size: 12px; }
+  .rej { color: var(--conflict); font-weight: 600; }
+  .warn { background: #fdf3e4; border: 1px solid #f0d9b3; color: #6f4a10; padding: 10px 14px; border-radius: 8px; margin-bottom: 8px; }
+
+  .exports { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .exports pre { white-space: pre-wrap; background: #fbfaf8; border: 1px solid var(--line); border-radius: 8px;
+                 padding: 14px; max-height: 560px; overflow: auto; font-size: 12px; margin: 12px 0 0; }
+  .btn { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--accent); background: var(--accent);
+         color: #fff; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.ghost { background: var(--panel); color: var(--accent); }
+
+  /* --- home --- */
+  main { max-width: none; padding: 0; }
+  .view:not(#view-home) { max-width: 1320px; margin: 0 auto; padding: 22px 28px 60px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+  .display { font-family: "Space Grotesk", var(--sans); font-weight: 700; letter-spacing: -0.025em; }
+
+  .hero-band { background: var(--cobalt); color: #fff; overflow: hidden; }
+  .hero { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 48px; align-items: center;
+          padding: 64px 28px 72px; min-height: min(640px, calc(100vh - 66px)); }
+  .hero h2 { font-size: clamp(36px, 5vw, 60px); line-height: 1.02; margin: 0 0 20px; }
+  .hero .lede { font-size: 18px; line-height: 1.55; color: #dfe5ff; max-width: 52ch; margin: 0 0 30px; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn.lg { padding: 13px 20px; font-size: 16px; min-height: 48px; border-radius: 10px; }
+  .btn.hi { background: var(--marker); border-color: var(--marker); color: #111; }
+  .btn.line { background: transparent; border-color: rgba(255, 255, 255, .5); color: #fff; }
+  .hero .note { color: #b9c4ff; font-size: 13px; margin-top: 18px; }
+
+  .stage { position: relative; height: 480px; }
+  .doc { position: absolute; background: #fff; color: var(--ink); border-radius: 12px; padding: 18px 20px;
+         box-shadow: 0 24px 60px rgba(5, 12, 60, .35); width: min(420px, 86%); }
+  .doc .from { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .doc .from b { color: var(--ink); }
+  .ticket { top: 6px; left: 0; transform: rotate(-2.5deg); }
+  .ticket .req { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .ticket .desc { font-size: 15px; margin: 6px 0 14px; }
+  .done { display: inline-flex; gap: 8px; align-items: center; background: #e6f6ec; color: #17663a; font-weight: 700;
+          padding: 7px 12px; border-radius: 8px; font-size: 14px; }
+  .done::before { content: "✓"; }
+  .mail { top: 262px; right: 0; transform: rotate(1.8deg); }
+  .mail .body { font-size: 17px; line-height: 1.45; margin: 4px 0 12px; }
+  mark { background: linear-gradient(transparent 12%, var(--marker) 12%, var(--marker) 88%, transparent 88%);
+         color: inherit; padding: 0 2px; }
+  .stamp { position: absolute; right: 4%; top: 112px; transform: rotate(-11deg); border: 5px solid var(--red);
+           color: var(--red); background: rgba(255, 255, 255, .92); padding: 6px 18px 8px; border-radius: 10px;
+           font-family: "Space Grotesk", var(--sans); font-weight: 700; font-size: 44px; letter-spacing: .04em;
+           box-shadow: 0 10px 30px rgba(5, 12, 60, .3); z-index: 3; }
+  .stamp small { display: block; font-size: 13px; letter-spacing: 0; font-weight: 600; margin-top: -2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ticket { animation: drop .6s .1s both cubic-bezier(.2, .8, .2, 1); }
+    .mail { animation: drop .6s .7s both cubic-bezier(.2, .8, .2, 1); }
+    .stamp { animation: thump .35s 1.5s both cubic-bezier(.3, 1.6, .5, 1); }
+  }
+  @keyframes drop { from { opacity: 0; translate: 0 24px; } }
+  @keyframes thump { from { opacity: 0; scale: 1.8; } }
+
+  .band { padding: 72px 0; }
+  .band h3.big { font-family: "Space Grotesk", var(--sans); font-size: clamp(26px, 3.2vw, 38px); line-height: 1.08;
+                 letter-spacing: -0.02em; text-transform: none; color: var(--ink); margin: 0 0 10px; max-width: 30ch; }
+  .band .sub2 { color: var(--muted); font-size: 16px; margin: 0 0 32px; max-width: 64ch; }
+
+  .lanes { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px 10px; }
+  .axis, .lane { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; align-items: center; }
+  .axis { color: var(--muted); font-size: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .ticks { position: relative; height: 18px; }
+  .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .lane { padding: 9px 0; border-bottom: 1px solid var(--soft); cursor: pointer; border-radius: 8px; }
+  .lane:last-child { border-bottom: 0; }
+  .lane:hover { background: #f7f8ff; }
+  .lane .name { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding-left: 4px; }
+  .lane .name b { max-width: 100%; }
+  .lane .name b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track { position: relative; height: 26px; }
+  .track .span { position: absolute; top: 10px; height: 6px; border-radius: 3px; }
+  .mk { position: absolute; top: 6px; width: 14px; height: 14px; transform: translateX(-50%); border-radius: 50%;
+        border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .15); }
+  .mk.tenant { background: var(--cobalt); }
+  .mk.landlord { background: var(--ink); border-radius: 3px; }
+  .mk.fixed { background: #1f9d55; border-radius: 3px; }
+  .mk.photo { background: var(--marker); border-radius: 3px; }
+  .mk.photo.weak { background: #fff; box-shadow: 0 0 0 2px var(--conflict_unverified); }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 14px; }
+  .legend span { display: inline-flex; gap: 7px; align-items: center; }
+  .legend .mk { position: static; transform: none; }
+
+  .check-band { background: var(--ink); color: #fff; }
+  .check-band h3.big { color: #fff; }
+  .check-band .sub2 { color: #b5b3ad; }
+  .checkgrid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .caught { background: #fff; color: var(--ink); border-radius: 14px; padding: 22px 24px; position: relative; }
+  .caught .lbl { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .caught .fake { font-size: 19px; line-height: 1.45; text-decoration: line-through; text-decoration-color: var(--red);
+                  text-decoration-thickness: 3px; color: #55524c; }
+  .caught .res { margin-top: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  .caught .x { background: var(--red); color: #fff; font-weight: 700; border-radius: 8px; padding: 5px 10px; }
+  .caught .after { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: #3b3934; }
+  .flow { display: flex; flex-direction: column; gap: 4px; }
+  .fstep { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 16px; padding: 16px 0;
+           border-bottom: 1px solid #2c2b28; }
+  .fstep:last-child { border-bottom: 0; }
+  .fstep .fig { font-family: "Space Grotesk", var(--sans); font-size: 38px; font-weight: 700; line-height: 1; color: var(--marker); }
+  .fstep b { display: block; font-size: 16px; margin-bottom: 3px; }
+  .fstep p { margin: 0; color: #b5b3ad; font-size: 14px; }
+
+  .statuses { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+  .sdef { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .sdef p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+
+  .closing { background: var(--marker); color: #111; }
+  .closing .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 44px; padding-bottom: 44px; }
+  .closing b { font-family: "Space Grotesk", var(--sans); font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -0.02em; }
+  .closing .btn { background: #111; border-color: #111; color: #fff; }
+
+  @media (max-width: 900px) {
+    .hero, .checkgrid { grid-template-columns: 1fr; }
+    .hero { min-height: 0; padding-top: 40px; }
+    .stage { height: 500px; }
+    .axis, .lane { grid-template-columns: 130px minmax(0, 1fr); gap: 10px; }
+    .layout, .exports { grid-template-columns: 1fr; }
+    .list { position: static; max-height: none; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Renter Evidence Ledger</h1>
+  </div>
+  <div class="spacer"></div>
+  <nav>
+    <button data-view="home" class="active">Home</button>
+    <button data-view="ledger">Ledger</button>
+    <button data-view="verify">Verification</button>
+    <button data-view="exports">Exports</button>
+  </nav>
+  <span class="chip" id="asof"></span>
+  <span class="chip" id="provider"></span>
+</header>
+
+<main>
+  <section class="view active" id="view-home">
+    <div class="hero-band">
+      <div class="wrap hero">
+        <div>
+          <h2 class="display">The portal says completed. Your records say otherwise.</h2>
+          <p class="lede">Paste your landlord emails and the maintenance portal page, add your photos.
+            You get a timeline for every repair where each line is a real quote, and a dispute packet you keep.</p>
+          <div class="ctas">
+            <button class="btn lg hi" data-go="ledger">Open the sample apartment</button>
+            <button class="btn lg line" data-go="check">See how it checks</button>
+          </div>
+          <p class="note">Sample: a made-up tenant in unit 4B with 15 emails, 4 portal requests and 5 photos.</p>
+        </div>
+        <div class="stage" id="stage"></div>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="wrap">
+        <h3 class="big" id="lanes-title"></h3>
+        <p class="sub2">Every repair in the sample apartment on one timeline. Click a row to open its packet.</p>
+        <div class="lanes" id="lanes"></div>
+        <div class="legend">
+          <span><i class="mk tenant"></i>Tenant email or request</span>
+          <span><i class="mk landlord"></i>Landlord reply</span>
+          <span><i class="mk fixed"></i>Marked fixed or completed</span>
+          <span><i class="mk photo"></i>Photo, camera date</span>
+          <span><i class="mk photo weak"></i>Photo, date not verified</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="band check-band" id="check">
+      <div class="wrap">
+        <h3 class="big">The AI reads your emails. It doesn't get to make things up.</h3>
+        <p class="sub2">An AI model pulls the facts out of the thread, but every fact must come with an exact quote.
+          Code then looks for that quote in the message it cites. If it isn't there, the fact is thrown out.</p>
+        <div class="checkgrid">
+          <div class="caught" id="caught"></div>
+          <div class="flow" id="flow"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="wrap">
+        <h3 class="big">Seven statuses, decided by rules, not by the AI.</h3>
+        <p class="sub2">Each one comes with the sentence that explains it and the messages it used.</p>
+        <div class="statuses" id="statuses"></div>
+      </div>
+    </div>
+
+    <div class="closing">
+      <div class="wrap">
+        <b>See the full ledger for unit 4B.</b>
+        <button class="btn lg" data-go="ledger">Open the sample apartment</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-ledger">
+    <div class="counts" id="counts"></div>
+    <div class="layout">
+      <div class="list" id="list"></div>
+      <div class="detail" id="detail"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-verify"></section>
+
+  <section class="view" id="view-exports">
+    <div class="exports">
+      <div class="panel">
+        <h3>Dispute packet</h3>
+        <button class="btn" id="dl-packet">Download dispute_packet.md</button>
+        <button class="btn ghost" id="cp-packet">Copy</button>
+        <pre id="packet-preview"></pre>
+      </div>
+      <div class="panel">
+        <h3>Follow-up email (draft, never sent)</h3>
+        <button class="btn ghost" id="dl-email">Download followup_email.txt</button>
+        <button class="btn ghost" id="cp-email">Copy</button>
+        <pre id="email-preview"></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="ledger_data.js"></script>
+<script>
+const DATA = window.LEDGER_DATA;
+const L = DATA.ledger;
+
+const STATUS = {
+  conflict:              { label: "Conflict" },
+  conflict_unverified:   { label: "Conflict (unverified)" },
+  promise_outstanding:   { label: "Promise outstanding" },
+  no_response:           { label: "No response" },
+  completed_unconfirmed: { label: "Completed, unconfirmed" },
+  open:                  { label: "Open" },
+  resolved:              { label: "Resolved" },
+};
+const ORDER = Object.keys(STATUS);
+const CLAIM = { fixed: "Landlord: marked fixed", scheduled: "Landlord: scheduled", will_fix: "Landlord: promised fix",
+                denied: "Landlord: denied", info_request: "Landlord: asked for info" };
+const FOLLOWUP = { problem_persists: "Tenant: problem persists", status_request: "Tenant: asked for status", other: "Tenant: follow-up" };
+const TRUST = { exif: "Camera date (EXIF)", user_entered: "User-entered date (not verified)", none: "No date (unverified)" };
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const color = st => `var(--${st})`;
+const pill = st => `<span class="pill" style="background:color-mix(in srgb, ${color(st)} 13%, white);color:${color(st)}">
+  <span class="dot" style="background:${color(st)}"></span>${esc(STATUS[st]?.label ?? st)}</span>`;
+const srcChip = s => `<span class="srcchip ${s.verified ? "verified" : ""}">${esc(s.source_type)} <code>${esc(s.message_id)}</code></span>`;
+const sourceTypes = i => {
+  const t = new Set([i.report_source, ...i.claims.map(c => c.source), ...i.tenant_followups.map(f => f.source),
+                     i.tenant_confirmed_fixed].filter(Boolean).map(s => s.source_type));
+  return ["email", "portal"].filter(x => t.has(x)).join(" + ");
+};
+
+function timeline(i) {
+  const portal = i.report_source.source_type === "portal";
+  const ev = [{ date: i.first_reported, kind: "tenant", what: portal ? "Request opened in portal" : "Tenant reported", src: i.report_source }];
+  i.claims.forEach(c => ev.push({ date: c.date, kind: "landlord",
+    what: c.source.source_type === "portal" && c.claim_type === "fixed" ? "Portal: marked completed" : CLAIM[c.claim_type], src: c.source }));
+  i.tenant_followups.forEach(f => ev.push({ date: f.date, kind: "tenant", what: FOLLOWUP[f.followup_type], src: f.source }));
+  if (i.tenant_confirmed_fixed) ev.push({ date: L.record_dates[i.tenant_confirmed_fixed.message_id], kind: "tenant",
+    what: "Tenant confirmed fixed", src: i.tenant_confirmed_fixed });
+  i.evidence.forEach(e => ev.push({ date: e.date, kind: "photo", what: "Photo taken", photo: e }));
+  return ev.sort((a, b) => (a.date ?? "9999") < (b.date ?? "9999") ? -1 : (a.date ?? "9999") > (b.date ?? "9999") ? 1 : 0);
+}
+
+function renderCounts() {
+  const n = {}; L.issues.forEach(i => n[i.status] = (n[i.status] || 0) + 1);
+  document.getElementById("counts").innerHTML = ORDER.filter(s => n[s]).map(s =>
+    `<div class="count"><span class="dot" style="background:${color(s)}"></span><b>${n[s]}</b> ${esc(STATUS[s].label)}</div>`).join("");
+}
+
+let selected = L.issues[0]?.id;
+function renderList() {
+  document.getElementById("list").innerHTML = L.issues.map(i => `
+    <button class="item ${i.id === selected ? "active" : ""}" data-id="${esc(i.id)}">
+      <span class="title">${esc(i.title)}</span>
+      <span class="days">${i.days_since_report} d</span>
+      <span class="meta">${pill(i.status)} <code>${esc(i.id)}</code> · ${esc(sourceTypes(i))}</span>
+    </button>`).join("");
+  document.querySelectorAll(".item").forEach(b => b.onclick = () => { selected = b.dataset.id; renderList(); renderDetail(); });
+}
+
+function renderDetail() {
+  const i = L.issues.find(x => x.id === selected);
+  if (!i) { document.getElementById("detail").innerHTML = `<div class="panel empty">No issues.</div>`; return; }
+  const stats = [["First reported", i.first_reported], ["Days since report", i.days_since_report]];
+  if (i.resolved_in_days != null) stats.push(["Resolved in", `${i.resolved_in_days} days`]);
+  if (i.closed_in_days != null) stats.push(["Closed by landlord in", `${i.closed_in_days} days`]);
+  if (i.unconfirmed_days != null) stats.push(["Unconfirmed for", `${i.unconfirmed_days} days`]);
+  const excluded = L.rejected.filter(r => r.issue_id === i.id);
+
+  document.getElementById("detail").innerHTML = `
+    <div class="panel">
+      <div class="idline">${pill(i.status)} <code>${esc(i.id)}</code>${i.room ? ` · ${esc(i.room)}` : ""}</div>
+      <h2 style="margin-top:8px">${esc(i.title)}</h2>
+      <div class="why"><span>Why this status</span>${esc(i.status_rule)}</div>
+      <div class="stats">${stats.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
+    </div>
+    <div class="panel">
+      <h3>Timeline</h3>
+      <ol class="timeline">${timeline(i).map(e => `
+        <li class="ev ${e.kind}"><span class="node"></span>
+          <div class="head"><span class="date">${esc(e.date ?? "Undated")}</span><span class="what">${esc(e.what)}</span>
+            <span class="src">${e.src ? srcChip(e.src) : `<span class="srcchip">photo <code>${esc(e.photo.file)}</code></span>
+              <span class="trust ${e.photo.date_trust}">${TRUST[e.photo.date_trust]}</span>`}</span></div>
+          ${e.src ? `<blockquote>“${esc(e.src.quote)}”</blockquote>` : ""}
+        </li>`).join("")}
+      </ol>
+    </div>
+    <div class="panel">
+      <h3>Evidence</h3>
+      ${i.evidence.length ? `<table><tr><th>File</th><th>Date</th><th>Trust</th><th>Note</th></tr>
+        ${i.evidence.map(e => `<tr><td><code>${esc(e.file)}</code></td><td>${esc(e.date ?? "—")}</td>
+          <td><span class="trust ${e.date_trust}">${TRUST[e.date_trust]}</span></td><td class="note">${esc(e.date_note ?? "")}</td></tr>`).join("")}
+      </table>` : `<p class="empty">No photos tagged to this issue.</p>`}
+    </div>
+    ${excluded.length ? `<div class="panel"><h3>Excluded facts</h3><ul class="excluded">
+      ${excluded.map(r => `<li><code>${esc(r.field)}</code> citing <code>${esc(r.message_id)}</code>: <span class="rej">rejected: ${esc(r.reason)}</span></li>`).join("")}
+    </ul></div>` : ""}`;
+}
+
+function renderVerify() {
+  const m = { exact: 0, normalized: 0, fuzzy: 0 }; L.checks.forEach(c => m[c.method]++);
+  const photos = L.issues.flatMap(i => i.evidence);
+  document.getElementById("view-verify").innerHTML = `
+    <div class="metrics">
+      <div class="metric"><div class="v">${L.checks.length}</div><div class="k">Quotes verified</div></div>
+      <div class="metric"><div class="v">${m.exact}</div><div class="k">Exact match</div></div>
+      <div class="metric"><div class="v">${m.normalized + m.fuzzy}</div><div class="k">Normalized / fuzzy</div></div>
+      <div class="metric"><div class="v rej">${L.rejected.length}</div><div class="k">Rejected</div></div>
+    </div>
+    ${L.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join("")}
+    <div class="panel"><h3>Rejected quotes</h3>
+      ${L.rejected.length ? `<table><tr><th>Issue</th><th>Field</th><th>Cited</th><th>Result</th><th>Quote as extracted</th></tr>
+        ${L.rejected.map(r => `<tr><td><code>${esc(r.issue_id ?? "—")}</code></td><td><code>${esc(r.field)}</code></td>
+          <td><code>${esc(r.message_id)}</code></td><td class="rej">rejected: ${esc(r.reason)}</td><td>“${esc(r.quote)}”</td></tr>`).join("")}
+      </table>` : `<p class="empty">Nothing rejected.</p>`}
+    </div>
+    <div class="panel"><h3>Photo dates</h3>
+      <table><tr><th>File</th><th>Issue</th><th>Date</th><th>Trust</th><th>Note</th></tr>
+        ${photos.map(e => `<tr><td><code>${esc(e.file)}</code></td><td><code>${esc(e.issue_id)}</code></td><td>${esc(e.date ?? "—")}</td>
+          <td><span class="trust ${e.date_trust}">${TRUST[e.date_trust]}</span></td><td class="note">${esc(e.date_note ?? "")}</td></tr>`).join("")}
+      </table>
+    </div>
+    <div class="panel"><h3>Verified quotes</h3>
+      <table><tr><th>Issue</th><th>Field</th><th>Source</th><th>Method</th><th>Score</th></tr>
+        ${L.checks.map(c => `<tr><td><code>${esc(c.issue_id)}</code></td><td><code>${esc(c.field)}</code></td>
+          <td>${esc(c.source_type)} <code>${esc(c.message_id)}</code></td><td>${esc(c.method)}</td><td>${Math.round(c.score)}</td></tr>`).join("")}
+      </table>
+    </div>`;
+}
+
+function download(name, text, type) {
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+const STATUS_HELP = {
+  conflict: "The landlord said it was fixed, but a camera-dated photo or a later email from you says the problem is still there.",
+  conflict_unverified: "Marked fixed, and you have a later photo, but its date can't be confirmed. A camera-dated photo would settle it.",
+  promise_outstanding: "The landlord promised or scheduled a fix more than 30 days ago and nothing has happened since.",
+  no_response: "You reported it and the landlord never replied.",
+  completed_unconfirmed: "The landlord marked it completed and you haven't confirmed it. Check the repair yourself.",
+  open: "There is landlord activity, but none of the other statuses applies yet.",
+  resolved: "You confirmed in writing that it was fixed.",
+};
+
+const day = s => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const nice = s => { const [y, m, d] = s.split("-").map(Number); return `${MONTHS[m - 1]} ${d}`; };
+
+function renderStage() {
+  const i = L.issues.find(x => x.status === "conflict" && x.report_source.source_type === "portal"
+                               && x.tenant_followups.some(f => f.followup_type === "problem_persists"))
+         || L.issues.find(x => x.status === "conflict");
+  const stage = document.getElementById("stage");
+  if (!i) { stage.remove(); return; }
+  const fixed = i.claims.filter(c => c.claim_type === "fixed").at(-1);
+  const later = i.tenant_followups.find(f => f.followup_type === "problem_persists" && fixed && f.date > fixed.date);
+  const gap = fixed && later ? day(later.date) - day(fixed.date) : null;
+  stage.innerHTML = `
+    <div class="doc ticket">
+      <div class="from"><b>Landlord's maintenance portal</b><span class="req">Request #${esc(i.id.replace(/^MR-/, ""))}</span></div>
+      <div class="desc">${esc(i.report_source.quote)}</div>
+      <div class="from"><span>Requested by you · ${esc(nice(i.first_reported))}</span></div>
+      ${fixed ? `<span class="done">Completed ${esc(nice(fixed.date))}</span>` : ""}
+    </div>
+    ${later ? `<div class="doc mail">
+      <div class="from"><b>You → Landlord</b><span>${esc(nice(later.date))}</span></div>
+      <div class="body"><mark>${esc(later.source.quote)}</mark></div>
+      ${srcChip(later.source)} <span class="srcchip">quote found in the email</span>
+    </div>` : ""}
+    <div class="stamp">CONFLICT${gap != null ? `<small>problem back ${gap} days after "completed"</small>` : ""}</div>`;
+}
+
+function renderLanes() {
+  const dates = Object.values(L.record_dates).concat(L.issues.flatMap(i => i.evidence.map(e => e.date)).filter(Boolean));
+  const start = Math.min(...dates.map(day)) - 3, end = day(L.as_of_date);
+  const pct = s => `${((day(s) - start) / (end - start) * 100).toFixed(2)}%`;
+  const n = {}; L.issues.forEach(i => n[i.status] = (n[i.status] || 0) + 1);
+  const span = end - Math.min(...L.issues.map(i => day(i.first_reported)));
+  const parts = [`${L.issues.length} repairs in ${span} days`];
+  const contra = (n.conflict || 0), unconf = (n.completed_unconfirmed || 0);
+  document.getElementById("lanes-title").textContent =
+    `${parts[0]}. ${contra} contradicted, ${unconf} marked done but never confirmed.`;
+
+  const [sy, sm] = new Date(start * 864e5).toISOString().slice(0, 7).split("-").map(Number);
+  const ticks = [];
+  for (let y = sy, m = sm + 1; ; m++) {
+    if (m > 12) { m = 1; y++; }
+    const s = `${y}-${String(m).padStart(2, "0")}-01`;
+    if (day(s) > end) break;
+    ticks.push(`<span style="left:${pct(s)}">${MONTHS[m - 1]} 1</span>`);
+  }
+  ticks.push(`<span style="left:100%;transform:translateX(-100%)">Today, ${esc(nice(L.as_of_date))}</span>`);
+
+  const marker = e => {
+    let cls = e.kind;
+    if (e.kind === "landlord" && /fixed|completed/i.test(e.what)) cls = "fixed";
+    if (e.kind === "photo") cls = "photo" + (e.photo.date_trust === "exif" ? "" : " weak");
+    const tip = e.src ? `${e.date} · ${e.what}: "${e.src.quote}"` : `${e.date} · ${e.what}: ${e.photo.file} (${TRUST[e.photo.date_trust]})`;
+    return `<i class="mk ${cls}" style="left:${pct(e.date)}" title="${esc(tip)}"></i>`;
+  };
+  document.getElementById("lanes").innerHTML = `
+    <div class="axis"><span>Repair</span><div class="ticks">${ticks.join("")}</div></div>
+    ${L.issues.map(i => {
+      const stop = i.tenant_confirmed_fixed ? L.record_dates[i.tenant_confirmed_fixed.message_id] : L.as_of_date;
+      const left = pct(i.first_reported), width = `calc(${pct(stop)} - ${left})`;
+      return `<div class="lane" data-id="${esc(i.id)}">
+        <div class="name"><b title="${esc(i.title)}">${esc(i.title)}</b>${pill(i.status)}</div>
+        <div class="track">
+          <div class="span" style="left:${left};width:${width};background:color-mix(in srgb, ${color(i.status)} 28%, white)"></div>
+          ${timeline(i).filter(e => e.date).map(marker).join("")}
+        </div></div>`;
+    }).join("")}`;
+  document.querySelectorAll(".lane").forEach(r => r.onclick = () => {
+    selected = r.dataset.id; renderList(); renderDetail(); location.hash = "ledger";
+  });
+}
+
+function renderCheck() {
+  const r = L.rejected[0];
+  const box = document.getElementById("caught");
+  if (r) {
+    const i = L.issues.find(x => x.id === r.issue_id);
+    box.innerHTML = `
+      <div class="lbl">The AI claimed the landlord wrote, in email <code>${esc(r.message_id)}</code>:</div>
+      <div class="fake">“${esc(r.quote)}”</div>
+      <div class="res"><span class="x">Thrown out</span> Those words are not in <code>${esc(r.message_id)}</code>. ${esc(r.reason[0].toUpperCase() + r.reason.slice(1))}.</div>
+      ${i ? `<div class="after">So <b>${esc(i.title)}</b> stays ${pill(i.status)}. Without the check, it would have looked repaired.</div>` : ""}`;
+  } else box.innerHTML = `<div class="lbl">Nothing was thrown out in this run.</div>`;
+  const exact = L.checks.filter(c => c.method === "exact").length;
+  document.getElementById("flow").innerHTML = [
+    [L.checks.length, "quotes checked and found", (exact === L.checks.length ? "All word for word here. " : `${exact} word for word, the rest after ignoring spacing and curly quotes. `) + "Small typos are forgiven; a changed date or amount never passes."],
+    [L.rejected.length, "made-up fact thrown out", "Listed as excluded in the packet, without repeating the invented words."],
+    ["0", "AI decisions about status", "Statuses and day counts come from fixed rules in a settings file. The AI never decides them."],
+  ].map(([fig, t, p], k) => `<div class="fstep"><div class="fig">${esc(fig)}</div><div><b>${esc(t)}</b><p>${esc(p)}</p></div></div>`).join("");
+}
+
+function renderHome() {
+  renderStage(); renderLanes(); renderCheck();
+  document.getElementById("statuses").innerHTML = ORDER.map(st =>
+    `<div class="sdef">${pill(st)}<p>${esc(STATUS_HELP[st])}</p></div>`).join("");
+}
+
+const VIEWS = ["home", "ledger", "verify", "exports"];
+function show(view) {
+  if (!VIEWS.includes(view)) view = "home";
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + view));
+  window.scrollTo(0, 0);
+}
+
+function init() {
+  document.getElementById("asof").textContent = `As of ${L.as_of_date}`;
+  document.getElementById("provider").textContent = L.provider === "mock" ? "Mock LLM: recorded responses" : `Model: ${L.provider}`;
+  renderCounts(); renderList(); renderDetail(); renderVerify();
+  document.getElementById("packet-preview").textContent = DATA.packet_md;
+  document.getElementById("email-preview").textContent = DATA.email_txt || "No issues need a landlord response.";
+  document.getElementById("dl-packet").onclick = () => download("dispute_packet.md", DATA.packet_md, "text/markdown");
+  document.getElementById("dl-email").onclick = () => download("followup_email.txt", DATA.email_txt, "text/plain");
+  const copy = (id, text) => { const b = document.getElementById(id); b.onclick = () =>
+    navigator.clipboard.writeText(text).then(() => b.textContent = "Copied", () => b.textContent = "Copy failed"); };
+  copy("cp-packet", DATA.packet_md); copy("cp-email", DATA.email_txt || "");
+  renderHome();
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => { location.hash = b.dataset.view; });
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+    if (b.dataset.go === "how") document.getElementById("how").scrollIntoView({ behavior: "smooth" });
+    else location.hash = b.dataset.go;
+  });
+  addEventListener("hashchange", () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+}
+init();
+</script>
+</body>
+</html>

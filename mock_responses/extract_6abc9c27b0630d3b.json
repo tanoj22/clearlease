@@ -1,0 +1,129 @@
+{
+  "_note": "Hand-written stand-in for a recorded LLM response to sample_data/thread.txt + portal_page.txt (key = sha256(task + rendered input)). m15 is proposed as a link to portal issue MR-48213-1, not a new issue. Contains ONE planted hallucination: I3 claims[0] cites landlord message m13 (the rent receipt) with a quote that appears in no message. verify.py must reject it; if it slipped through, I3 would wrongly move from no_response to completed_unconfirmed.",
+  "issues": [
+    {
+      "id": "I1",
+      "title": "Roaches in kitchen",
+      "room": "kitchen",
+      "report": {
+        "message_id": "m01",
+        "quote": "I'm seeing roaches in the kitchen, mostly under the sink and behind the stove."
+      },
+      "tenant_followups": [
+        {
+          "followup_type": "problem_persists",
+          "message_id": "m14",
+          "quote": "Also the roaches are back under the sink."
+        }
+      ],
+      "claims": [
+        {
+          "claim_type": "fixed",
+          "message_id": "m03",
+          "quote": "The extermination was completed this morning in your kitchen."
+        }
+      ],
+      "tenant_confirmed_fixed": null
+    },
+    {
+      "id": "I2",
+      "title": "Fridge stains",
+      "room": "kitchen",
+      "report": {
+        "message_id": "m02",
+        "quote": "the fridge has dark stains on the inside shelves and around the door seal that don't come off with cleaning."
+      },
+      "tenant_followups": [
+        {
+          "followup_type": "status_request",
+          "message_id": "m14",
+          "quote": "Still waiting on the new fridge."
+        }
+      ],
+      "claims": [
+        {
+          "claim_type": "will_fix",
+          "message_id": "m04",
+          "quote": "We will replace the fridge."
+        }
+      ],
+      "tenant_confirmed_fixed": null
+    },
+    {
+      "id": "I3",
+      "title": "Loose cupboard door",
+      "room": "kitchen",
+      "report": {
+        "message_id": "m05",
+        "quote": "The cupboard door to the left of the kitchen sink is loose and hangs off its top hinge."
+      },
+      "tenant_followups": [],
+      "claims": [
+        {
+          "claim_type": "fixed",
+          "message_id": "m13",
+          "quote": "Our maintenance team repaired the cupboard door hinge on November 28."
+        }
+      ],
+      "tenant_confirmed_fixed": null
+    },
+    {
+      "id": "I4",
+      "title": "Heater not working",
+      "room": "living room",
+      "report": {
+        "message_id": "m06",
+        "quote": "The heater in the living room is not working."
+      },
+      "tenant_followups": [],
+      "claims": [
+        {
+          "claim_type": "info_request",
+          "message_id": "m07",
+          "quote": "Can you send us a photo of the thermostat display"
+        },
+        {
+          "claim_type": "fixed",
+          "message_id": "m09",
+          "quote": "Our technician fixed it today."
+        }
+      ],
+      "tenant_confirmed_fixed": {
+        "message_id": "m10",
+        "quote": "I confirmed the heater is working now."
+      }
+    },
+    {
+      "id": "I5",
+      "title": "Mice in pantry",
+      "room": "pantry",
+      "report": {
+        "message_id": "m11",
+        "quote": "There are mice in the pantry."
+      },
+      "tenant_followups": [],
+      "claims": [
+        {
+          "claim_type": "fixed",
+          "message_id": "m12",
+          "quote": "Traps have been placed in the pantry, so the mouse issue has been taken care of."
+        }
+      ],
+      "tenant_confirmed_fixed": null
+    }
+  ],
+  "portal_links": [
+    {
+      "issue_id": "MR-48213-1",
+      "tenant_followups": [
+        {
+          "followup_type": "problem_persists",
+          "message_id": "m15",
+          "quote": "The living room ceiling leak is back."
+        }
+      ],
+      "claims": [],
+      "tenant_confirmed_fixed": null
+    }
+  ]
+}

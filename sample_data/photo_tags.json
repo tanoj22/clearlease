@@ -1,0 +1,27 @@
+[
+  {
+    "file": "roach_kitchen.jpg",
+    "issue_id": "I1",
+    "user_entered_date": null
+  },
+  {
+    "file": "fridge.jpg",
+    "issue_id": "I2",
+    "user_entered_date": null
+  },
+  {
+    "file": "cupboard.jpg",
+    "issue_id": "I3",
+    "user_entered_date": null
+  },
+  {
+    "file": "thermostat.jpg",
+    "issue_id": "I4",
+    "user_entered_date": null
+  },
+  {
+    "file": "mice.png",
+    "issue_id": "I5",
+    "user_entered_date": "2026-11-20"
+  }
+]

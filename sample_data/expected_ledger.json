@@ -1,0 +1,370 @@
+{
+  "as_of_date": "2026-12-20",
+  "issues": [
+    {
+      "id": "I1",
+      "title": "Roaches in kitchen",
+      "room": "kitchen",
+      "first_reported": "2026-09-03",
+      "report_source": {
+        "source_type": "email",
+        "message_id": "m01",
+        "quote": "I'm seeing roaches in the kitchen, mostly under the sink and behind the stove.",
+        "verified": true
+      },
+      "tenant_followups": [
+        {
+          "followup_type": "problem_persists",
+          "date": "2026-12-01",
+          "source": {
+            "source_type": "email",
+            "message_id": "m14",
+            "quote": "Also the roaches are back under the sink.",
+            "verified": true
+          }
+        }
+      ],
+      "claims": [
+        {
+          "claim_type": "fixed",
+          "date": "2026-09-05",
+          "source": {
+            "source_type": "email",
+            "message_id": "m03",
+            "quote": "The extermination was completed this morning in your kitchen.",
+            "verified": true
+          }
+        }
+      ],
+      "tenant_confirmed_fixed": null,
+      "evidence": [
+        {
+          "file": "roach_kitchen.jpg",
+          "issue_id": "I1",
+          "date": "2026-09-12",
+          "date_trust": "exif",
+          "date_note": null
+        }
+      ],
+      "status": "conflict",
+      "days_since_report": 108,
+      "resolved_in_days": null,
+      "closed_in_days": null,
+      "unconfirmed_days": null
+    },
+    {
+      "id": "I2",
+      "title": "Fridge stains",
+      "room": "kitchen",
+      "first_reported": "2026-09-04",
+      "report_source": {
+        "source_type": "email",
+        "message_id": "m02",
+        "quote": "the fridge has dark stains on the inside shelves and around the door seal that don't come off with cleaning.",
+        "verified": true
+      },
+      "tenant_followups": [
+        {
+          "followup_type": "status_request",
+          "date": "2026-12-01",
+          "source": {
+            "source_type": "email",
+            "message_id": "m14",
+            "quote": "Still waiting on the new fridge.",
+            "verified": true
+          }
+        }
+      ],
+      "claims": [
+        {
+          "claim_type": "will_fix",
+          "date": "2026-09-06",
+          "source": {
+            "source_type": "email",
+            "message_id": "m04",
+            "quote": "We will replace the fridge.",
+            "verified": true
+          }
+        }
+      ],
+      "tenant_confirmed_fixed": null,
+      "evidence": [
+        {
+          "file": "fridge.jpg",
+          "issue_id": "I2",
+          "date": "2026-09-04",
+          "date_trust": "exif",
+          "date_note": null
+        }
+      ],
+      "status": "promise_outstanding",
+      "days_since_report": 107,
+      "resolved_in_days": null,
+      "closed_in_days": null,
+      "unconfirmed_days": null
+    },
+    {
+      "id": "I3",
+      "title": "Loose cupboard door",
+      "room": "kitchen",
+      "first_reported": "2026-09-15",
+      "report_source": {
+        "source_type": "email",
+        "message_id": "m05",
+        "quote": "The cupboard door to the left of the kitchen sink is loose and hangs off its top hinge.",
+        "verified": true
+      },
+      "tenant_followups": [],
+      "claims": [],
+      "tenant_confirmed_fixed": null,
+      "evidence": [
+        {
+          "file": "cupboard.jpg",
+          "issue_id": "I3",
+          "date": "2026-09-15",
+          "date_trust": "exif",
+          "date_note": null
+        }
+      ],
+      "status": "no_response",
+      "days_since_report": 96,
+      "resolved_in_days": null,
+      "closed_in_days": null,
+      "unconfirmed_days": null
+    },
+    {
+      "id": "I4",
+      "title": "Heater not working",
+      "room": "living room",
+      "first_reported": "2026-10-20",
+      "report_source": {
+        "source_type": "email",
+        "message_id": "m06",
+        "quote": "The heater in the living room is not working.",
+        "verified": true
+      },
+      "tenant_followups": [],
+      "claims": [
+        {
+          "claim_type": "info_request",
+          "date": "2026-10-21",
+          "source": {
+            "source_type": "email",
+            "message_id": "m07",
+            "quote": "Can you send us a photo of the thermostat display",
+            "verified": true
+          }
+        },
+        {
+          "claim_type": "fixed",
+          "date": "2026-10-28",
+          "source": {
+            "source_type": "email",
+            "message_id": "m09",
+            "quote": "Our technician fixed it today.",
+            "verified": true
+          }
+        }
+      ],
+      "tenant_confirmed_fixed": {
+        "source_type": "email",
+        "message_id": "m10",
+        "quote": "I confirmed the heater is working now.",
+        "verified": true
+      },
+      "evidence": [
+        {
+          "file": "thermostat.jpg",
+          "issue_id": "I4",
+          "date": "2026-10-22",
+          "date_trust": "exif",
+          "date_note": null
+        }
+      ],
+      "status": "resolved",
+      "days_since_report": 61,
+      "resolved_in_days": 10,
+      "closed_in_days": null,
+      "unconfirmed_days": null
+    },
+    {
+      "id": "I5",
+      "title": "Mice in pantry",
+      "room": "pantry",
+      "first_reported": "2026-11-02",
+      "report_source": {
+        "source_type": "email",
+        "message_id": "m11",
+        "quote": "There are mice in the pantry.",
+        "verified": true
+      },
+      "tenant_followups": [],
+      "claims": [
+        {
+          "claim_type": "fixed",
+          "date": "2026-11-05",
+          "source": {
+            "source_type": "email",
+            "message_id": "m12",
+            "quote": "Traps have been placed in the pantry, so the mouse issue has been taken care of.",
+            "verified": true
+          }
+        }
+      ],
+      "tenant_confirmed_fixed": null,
+      "evidence": [
+        {
+          "file": "mice.png",
+          "issue_id": "I5",
+          "date": "2026-11-20",
+          "date_trust": "user_entered",
+          "date_note": null
+        }
+      ],
+      "status": "conflict_unverified",
+      "days_since_report": 48,
+      "resolved_in_days": null,
+      "closed_in_days": null,
+      "unconfirmed_days": null
+    },
+    {
+      "id": "MR-47102-1",
+      "title": "The closet rod in the bedroom fell down",
+      "room": "bedroom",
+      "first_reported": "2026-10-05",
+      "report_source": {
+        "source_type": "portal",
+        "message_id": "MR-47102-1",
+        "quote": "The closet rod in the bedroom fell down. It won't stay in the brackets.",
+        "verified": true
+      },
+      "tenant_followups": [],
+      "claims": [
+        {
+          "claim_type": "fixed",
+          "date": "2026-10-09",
+          "source": {
+            "source_type": "portal",
+            "message_id": "MR-47102-1",
+            "quote": "This request was completed on 10/09/2026",
+            "verified": true
+          }
+        }
+      ],
+      "tenant_confirmed_fixed": null,
+      "evidence": [],
+      "status": "completed_unconfirmed",
+      "days_since_report": 76,
+      "resolved_in_days": null,
+      "closed_in_days": 4,
+      "unconfirmed_days": 72
+    },
+    {
+      "id": "MR-48213-1",
+      "title": "The living room ceiling leaks when it rains",
+      "room": "living room",
+      "first_reported": "2026-11-16",
+      "report_source": {
+        "source_type": "portal",
+        "message_id": "MR-48213-1",
+        "quote": "The living room ceiling leaks when it rains. Water drips from the light fixture onto the floor.",
+        "verified": true
+      },
+      "tenant_followups": [
+        {
+          "followup_type": "problem_persists",
+          "date": "2026-12-14",
+          "source": {
+            "source_type": "email",
+            "message_id": "m15",
+            "quote": "The living room ceiling leak is back.",
+            "verified": true
+          }
+        }
+      ],
+      "claims": [
+        {
+          "claim_type": "fixed",
+          "date": "2026-12-08",
+          "source": {
+            "source_type": "portal",
+            "message_id": "MR-48213-1",
+            "quote": "This request was completed on 12/08/2026",
+            "verified": true
+          }
+        }
+      ],
+      "tenant_confirmed_fixed": null,
+      "evidence": [],
+      "status": "conflict",
+      "days_since_report": 34,
+      "resolved_in_days": null,
+      "closed_in_days": null,
+      "unconfirmed_days": null
+    },
+    {
+      "id": "MR-48390-1",
+      "title": "Unknown (manager-created)",
+      "room": null,
+      "first_reported": "2026-11-20",
+      "report_source": {
+        "source_type": "portal",
+        "message_id": "MR-48390-1",
+        "quote": "Requested by Property Manager on 11/20/26",
+        "verified": true
+      },
+      "tenant_followups": [],
+      "claims": [
+        {
+          "claim_type": "fixed",
+          "date": "2026-11-20",
+          "source": {
+            "source_type": "portal",
+            "message_id": "MR-48390-1",
+            "quote": "This request was completed on 11/20/2026",
+            "verified": true
+          }
+        }
+      ],
+      "tenant_confirmed_fixed": null,
+      "evidence": [],
+      "status": "completed_unconfirmed",
+      "days_since_report": 30,
+      "resolved_in_days": null,
+      "closed_in_days": 0,
+      "unconfirmed_days": 30
+    },
+    {
+      "id": "MR-48655-1",
+      "title": "The front door lock sticks and the key is hard to turn",
+      "room": null,
+      "first_reported": "2026-12-02",
+      "report_source": {
+        "source_type": "portal",
+        "message_id": "MR-48655-1",
+        "quote": "The front door lock sticks and the key is hard to turn. Sometimes I can't lock the door from outside.",
+        "verified": true
+      },
+      "tenant_followups": [],
+      "claims": [
+        {
+          "claim_type": "fixed",
+          "date": "2026-12-04",
+          "source": {
+            "source_type": "portal",
+            "message_id": "MR-48655-1",
+            "quote": "This request was completed on 12/04/2026",
+            "verified": true
+          }
+        }
+      ],
+      "tenant_confirmed_fixed": null,
+      "evidence": [],
+      "status": "completed_unconfirmed",
+      "days_since_report": 18,
+      "resolved_in_days": null,
+      "closed_in_days": 2,
+      "unconfirmed_days": 16
+    }
+  ]
+}

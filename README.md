@@ -1,0 +1,226 @@
+# ClearLease
+
+*Make your property management easier.*
+
+A property management portal where nothing is closed, charged or answered without a source.
+Tenants and managers share one record:
+
+- **Repairs need the tenant's confirmation.** A manager can mark work completed, but only the
+  tenant can confirm it, or push back with a note and a photo.
+- **Lease answers quote the lease.** Every quote is checked word for word against the lease.
+  If no clause applies, the answer is "Your lease doesn't cover this."
+- **Fines need a lease clause.** No clause, or an amount over the clause's limit, and the fine
+  can't be issued.
+- **Repeat problems are linked** to the original request instead of starting from zero.
+
+**Leazy**, the AI assistant (the house mascot in the corner), pops up updates for both sides,
+lets tenants confirm or push back on repairs and file new requests from a chat, and answers
+lease questions.
+
+> **AI handles language. Code handles decisions.** The model drafts text and finds clauses.
+> Code verifies every quote, does all arithmetic, and decides every status.
+
+---
+
+## Setup
+
+Requires **Python 3.11**.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+```
+
+macOS / Linux: `python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
+
+## Run
+
+```powershell
+.venv\Scripts\uvicorn api:app --port 8000
+```
+
+Open <http://127.0.0.1:8000>. No API key needed: by default AI answers are simulated
+(`LLM_PROVIDER=mock`), and a yellow banner says so.
+
+**Demo logins** (also shown on the login page, with one-click buttons). Password `demo123`:
+
+| Account | Who | Sees |
+|---|---|---|
+| `tenant@clearlease.demo` | Jordan Lee, Unit 4B | Their own unit only |
+| `manager@clearlease.demo` | Harbor PM | All 3 Harbor units |
+
+Each browser gets its own copy of the demo database, so visitors never see each other's
+changes. **Reset demo** in the top bar restores the seed data.
+
+### Live AI (optional)
+
+Live AI runs on [Groq](https://console.groq.com) (hosted open-weights models). Copy
+`.env.example` to `.env` and put your key in it:
+
+```
+LLM_PROVIDER=groq
+GROQ_API_KEY=your-key
+# optional, tried in order: LLM_MODEL=openai/gpt-oss-120b,openai/gpt-oss-20b
+```
+
+The server reads `.env` at startup (real environment variables win). `.env` is in
+`.gitignore`, and the key never reaches the browser.
+
+### Tests
+
+```powershell
+.venv\Scripts\python -m pytest -q
+```
+
+256 tests. They never read `.env` and never call Groq: a scripted fake model stands in.
+
+### Deploy (Render)
+
+`render.yaml` describes the service. In Render choose **New > Blueprint**, pick this repository,
+and enter `GROQ_API_KEY` when asked (it is stored by Render, not in the code). Render installs
+`requirements.txt` and starts `uvicorn api:app --host 0.0.0.0 --port $PORT`. The free plan
+sleeps when idle, so the first visit after a while takes up to a minute. Demo data is rebuilt
+on every start.
+
+## Dependencies
+
+FastAPI, uvicorn, python-multipart, Pydantic v2, bcrypt, rapidfuzz, PyYAML, Pillow, piexif,
+pytest, httpx (see `requirements.txt`). The front end is plain HTML, CSS and JavaScript with
+no build step. The Groq client uses only the Python standard library.
+
+## Sample data
+
+All synthetic. Seeded by `scripts/seed_db.py` when the server starts.
+
+- **Harbor Property Management**, 3 units (4B Jordan Lee, 2A Sam Rivera, 5C Alex Kim), 12
+  requests across every status, events, photos and fines.
+- **Northgate Residential**, a second company with no login, used only to test that one
+  company's data never leaks into another's.
+- **Lease** (`sample_data/lease.md`): a 41-clause toy lease. Its clause topics and fine
+  limits follow a real Boston lease, rewritten in plain language with fictional names. 13
+  clauses set a maximum fine. Nothing covers a gym or pool.
+- Demo "today" is **2026-12-20** (`rules.yaml`), so dates and overdue flags are stable.
+
+## Example: input and expected output
+
+The **Try this** box on the login page walks through the main loop:
+
+1. **Manager:** open "Fridge stains" (in progress) and mark it completed with a note.
+   → Status becomes **Awaiting tenant confirmation**, never Completed.
+2. **Tenant:** Leazy pops up "Harbor PM marked 'Fridge stains' completed. Is it fixed?"
+   Answer **Not fixed** with a note. → Status becomes **Disputed**.
+3. **Manager:** Home shows it under **Tenant pushed back**, with the tenant's note. Only the
+   tenant can close it.
+
+More inputs and what they produce. Mock mode always gives these results; live mode gave the
+same answers on the lease and fine examples, but the AI may word or link repeats differently.
+
+| Where | Input | Expected output |
+|---|---|---|
+| Ask my lease | "Who pays for pest control?" | Answer quoting clause 21, marked Verified |
+| Ask my lease | "Is there a gym I can use?" | "Your lease doesn't cover this. Ask your property manager." |
+| New request | "Water is dripping from the living room ceiling again after the rain" | Draft (living room, water leak, urgent) plus "Looks like MR-48213-1 is back", with Reopen |
+| Manager fine | $100, "Trash bags left in the hallway" | **Supported** by clause 11 (up to $500), with a tenant explanation |
+| Manager fine | $300, "Smoking on the balcony" | **Blocked**: over the $100 maximum in clause 14 |
+| Manager fine | $50, "Bike stored in the hallway" | **Vague**: clause 11 bans it but sets no fine for it; the manager must confirm a clause |
+| Manager fine | $75, "Didn't shovel the front steps" | **Blocked**: no lease clause supports this fine |
+
+## Rules (`rules.yaml`, no hard-coded thresholds)
+
+- **Auto-confirm:** a request marked completed closes as "Auto-confirmed (no tenant
+  response)" after **7 days** without an answer. It is never shown as tenant-confirmed.
+- **Overdue:** a submitted or in-progress request with no status change for more than
+  **30 days**.
+- **Repeat issues:** recurrences reported in the last **90 days** count on the manager's Home.
+- The manager can never set a request to completed.
+
+## How AI is used, and how its output is checked
+
+| Feature | The model does | Code checks |
+|---|---|---|
+| Request intake | Drafts title, room, category, urgency, and a missing-info prompt | Values outside the allowed lists are dropped; the tenant edits before submitting |
+| Repeat detection | Proposes an earlier request and a quote from it | The request must be one of this unit's past requests, and the quote must be found in it |
+| Ask my lease | Answers with clause quotes | Every quote is matched against the clause text; no verified quote means "not covered" |
+| Fine check | Names the clause and quotes it | The quote must be in the lease, and the quoted sentence must itself set a fine. The model never sees the amount: code compares it with the clause's maximum |
+| Fine explanation | Writes two sentences for the tenant | Any dollar amount not in the clause replaces it with a fixed template |
+| Leazy chat | Decides whether a message is a problem, a lease question or small talk | It routes to the features above, with the same checks |
+
+- **Quote checking** (`verify.py`): exact match after normalizing whitespace and quote
+  marks, plus a fuzzy match that forgives word typos but never a different number.
+- **Retrieval:** for lease and fine questions, code picks up to 8 clauses that share words
+  with the question (with a small synonym list) and sends those plus every clause title.
+  Keyword retrieval, no embeddings: enough for one 41-clause lease, and it is tested against
+  30 example questions.
+- **Rate limits:** Groq's free tier is small, so identical prompts are answered from memory,
+  a busy model falls back to the next one in `LLM_MODEL`, and a short wait is retried once.
+- **Mock mode** uses rule-based stand-ins that return the same shapes, through the same checks.
+
+**Building the project:** written with an AI coding assistant. Its output was
+checked by the test suite, by walking the demo in a browser after each change, and by live
+Groq runs of the lease, intake and fine features. One of those live runs caught a wrong
+"supported" fine (the bike case above), which led to the rule that the quoted sentence must
+itself set a fine.
+
+## Implemented, mocked, deferred
+
+**Implemented**
+- Tenant and manager views: Home, requests with timelines, new request with photo, fines,
+  Ask my lease, the manager's Repeat issues page.
+- The full request lifecycle with tenant confirmation, auto-confirm, overdue and reopen.
+- Lease-checked fines with all four outcomes; blocked attempts are logged for the manager and
+  never shown to the tenant; tenants can question a fine.
+- Leazy for tenants (updates, confirm or push back, new requests, lease questions) and for
+  managers (new requests, pushback, questioned fines, lease questions, Start work).
+- Demo login with bcrypt hashes, a per-browser database, Reset demo, and company isolation.
+- Live AI on Groq with quote verification, model fallback, caching and retry.
+
+**Mocked**
+- AI answers when no key is set (`LLM_PROVIDER=mock`).
+- Demo "today" is fixed at 2026-12-20.
+
+**Deferred**
+- Manager Settings page (auto-confirm and overdue days, lease upload, read-only rules).
+  For now these live in `rules.yaml` and `sample_data/lease.md`.
+- Real accounts and sign-up (only the two demo logins exist).
+- Notifications outside the app (email, SMS).
+- Embedding-based retrieval, for many or long leases.
+- Pinned dependency versions for deployment.
+- "Import history" from landlord emails and portal pages (the original prototype below).
+
+## The original prototype
+
+This project started as **Renter Evidence Ledger** (spec in `PROTOTYPE_SPEC.md`): a tenant-side tool
+that rebuilds the repair record from landlord emails, a portal page and photos, verifies every
+quote, and exports a dispute packet. It then grew into the two-sided portal above
+(`DESIGN.md`). The ledger code still works and is tested, and is meant to come back as an
+"Import history" feature. To export its dispute packets from the sample data:
+
+```powershell
+.venv\Scripts\python export.py
+```
+
+Its modules: `parse.py`, `portal.py`, `extract.py`, `rules.py`, `verify.py`, `export.py`,
+`draft.py`, `pipeline.py`, with sample inputs in `sample_data/`.
+The prototype spec also planned a Next Action agent; it was designed but not built.
+
+## Project layout
+
+```
+api.py              FastAPI backend: auth, per-browser sessions, JSON API, serves web/
+ai.py               AI features: intake, repeat detection, lease answers, fines, Leazy routing
+llm.py              Provider interface: mock (default), Groq, plus .env loading
+verify.py           Quote verification
+db.py               SQLite schema and queries
+lifecycle.py        Request lifecycle rules (pure code, no AI)
+rules.yaml          All thresholds and the demo date
+web/                Front end: index.html, app.js, app.css; demo-api.js for the browser demo
+scripts/            seed_db.py (demo data), build_demo.py (static demo in demo/)
+sample_data/        Lease, photos, and the prototype's sample emails and portal page
+tests/              pytest suite
+DESIGN.md           Portal design spec
+PROTOTYPE_SPEC.md   Original prototype spec
+```
+
+## Time spent
+
+_To be filled in._
