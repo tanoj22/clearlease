@@ -3,134 +3,165 @@
 **Live app:** <https://clearlease-0q2c.onrender.com> · **Code:** <https://github.com/tanoj22/clearlease>
 · Demo logins on the login page (password `demo123`).
 
-## 1. The problem
+## 1. Three problems I would like to solve
 
-In most property management portals the manager owns the record. The manager writes the
-status, closes the ticket and decides what "completed" means. The tenant has no structured way
-to say "it isn't fixed". Three other gaps follow from the same imbalance:
+**A. Rental portals that don't keep a trustworthy record (chosen).** *Where:* my own housing.
+In my previous house, everything went through email or phone, with long waits for a reply and
+longer waits for the repair. My current house uses a portal. It is better, but honestly, it is
+not smart: it lets me raise a maintenance request, and that is about all. There is no dashboard
+showing what is in progress, no alert when a fine is issued and no warning before one is.
 
-- **Fines** are issued as an amount and a reason, with no link to the lease clause that allows them.
-- **Lease questions** are answered from memory, by whoever picks up the phone.
-- **Problems that come back** get a new ticket, so the clock resets and the history is lost.
+Two days ago, I opened the portal and saw one of my maintenance requests marked completed.
+Nothing had been fixed. So I raised it again, and when I followed up, management told me they
+had never received it. The only record either of us had was the portal, and it said the job
+was done.
 
-## 2. The decision
+The second problem is everyday. Sometimes I have several requests open at once, and there is no
+single place that shows which one is actually being worked on. I keep getting notifications
+that a technician has been scheduled, but they never say for which request, so I can't tell
+what is being fixed or when. And it is boring to use: it feels like a form, not something
+made for the people who live there.
 
-I first built a tenant-side tool, the Renter Evidence Ledger. It rebuilt the repair record
-after the fact from landlord emails, a portal page and photos, and checked the landlord's
-claims against it. It worked, but it only helps once a dispute has already started, and it
-depends on the tenant having kept everything.
+*Who:* renters, and the property managers who answer their calls and emails. *If unsolved:*
+problems stay unfixed while the record says "completed", requests get lost, fines arrive with
+no explanation, and every disagreement turns into one person's word against another's.
 
-So I moved the fix to where the record is created. **ClearLease** is a portal the management
-company provides to every tenant, with the checks built in:
+**B. Mistakes in financial documents that nobody checks number by number.** *Where:* an idea
+I explored for this case study, since MiraFlores works in tax. *Who:* accountants and tax
+reviewers who work from invoices, bank statements and annual reports. *If unsolved:* a wrong
+total, or a number that doesn't match the same number elsewhere in the document, ends up in a
+tax return. The idea: upload a financial PDF, and the tool checks every number and marks each
+one verified, flagged or rejected, with the page and the reason. The AI only reads the document
+and writes the explanations; plain code decides every verdict.
 
-| Promise | How it is enforced |
+**C. Slow early research in drug discovery.** *Where:* another idea I explored. *Who:* scientists
+on small biotech teams, especially for rare diseases or when a team moves into a disease it
+doesn't know. *If unsolved:* before any lab work starts, they spend weeks searching databases
+and reading papers just to decide where to begin. The idea: type in a disease, and a team of AI
+agents searches public research databases, checks each other's findings, and returns a ranked
+starting point with the evidence behind it.
+
+## 2. Why this one
+
+I explored B and C as well. C felt unrelated to this role, and far too time-consuming to build
+properly at this moment. B fits the role, but I wanted a problem that was personal. A is the one
+I am living with right now, and I could study a real example: my own management company's portal. Anyone
+who rents deals with repairs, and when the record is wrong the cost lands on the person with the
+least power, the tenant. And a small change to the record (who is allowed to say "done") changes
+the outcome without a big system.
+
+| What I have observed (my own portals) | What I am assuming |
 |---|---|
-| Repairs need the tenant's confirmation | A manager can only mark work completed. The status becomes *Awaiting tenant confirmation*; only the tenant can confirm it or push back. No answer for 7 days closes it as *Auto-confirmed (no tenant response)*, never shown as tenant-confirmed. |
-| Fines need a lease clause | The fine is checked against the lease before it can be issued. No clause, or an amount over the clause's maximum, blocks it. |
-| Lease answers quote the lease | Every quote is checked word for word. No verified quote means "Your lease doesn't cover this." |
-| Repeat problems are linked | A new request that matches an earlier one is linked to it, and the tenant can reopen the original. |
+| A request marked completed when nothing was fixed | Other tenants and other portals have the same gaps |
+| A re-raised request management says it never got | Managers would accept a portal where only the tenant can confirm a repair |
+| Technician notifications that don't say which request | Tenants will answer "Is it fixed?" within about a week |
+| No dashboard of open work, no fine alerts or warnings | Tying fines to lease clauses is what tenants want most from fines |
+| Email-and-phone maintenance with long waits (previous house) | An AI model can find the right lease clause reliably (tested on one toy lease only) |
 
-The rule behind all four: **AI handles language. Code handles decisions.** The model drafts
-text and finds clauses. Code verifies every quote, does all arithmetic and decides every status.
+## 3. How it is handled today, and a better outcome
 
-**Leazy**, the assistant, makes this usable from one place. It pops up what needs attention
-(for tenants: repairs to confirm, manager updates, fines; for managers: new requests, tenant
-pushback, questioned fines) and lets tenants confirm a repair, file a request or ask the lease
-from a chat.
+Today, tenants email or call, or fill in a portal form that the manager closes when they decide
+the job is done. Tenants keep their own screenshots and emails as proof; fines arrive as an
+amount and a reason; lease questions are answered from memory. A better outcome is **one
+record both sides trust**: nothing is closed, charged or answered without a source.
 
-## 3. How it is built
+## 4. Direction and the smallest useful first step
 
-```
-Browser (plain HTML/CSS/JS, no build step)
-   │  JSON
-FastAPI (api.py) ── auth, per-browser session, roles, company isolation
-   ├─ lifecycle.py   request states and transitions        (pure code)
-   ├─ rules.yaml     7-day auto-confirm, 30-day overdue, 90-day repeat window
-   ├─ ai.py          intake, repeat detection, lease answers, fine check, Leazy routing
-   │     └─ llm.py   one interface: mock (default) | Groq
-   ├─ verify.py      quote verification (exact, then typo-tolerant but never a different number)
-   └─ db.py          SQLite; each browser gets its own copy of the seeded demo database
-```
+**Direction:** ClearLease, a portal the management company gives every tenant, with the checks
+built into the workflow. **The rule: AI handles language. Code handles decisions.**
 
-**Choices and why**
+**Smallest useful first step: who can say a repair is done.** The manager can only mark work
+completed; the status becomes *Awaiting tenant confirmation*, and only the tenant can confirm
+it or push back with a note and photo. No answer in 7 days closes it as *Auto-confirmed (no
+tenant response)*, never shown as tenant-confirmed. This alone would have prevented my
+incident. Around it, the prototype adds a dashboard of every request by status, alerts that
+name the request they are about (Leazy, the assistant), and links between a problem that comes
+back and its first report.
 
-- **FastAPI with a custom front end, not Streamlit.** Two roles, real page routes and an
-  assistant that floats over every page are awkward in Streamlit's rerun model. Plain
-  JavaScript keeps it to three files with no build step.
-- **Open-weights models on Groq.** Reviewers try the app on their own machines, so a local
-  model was out. Groq serves open models over an OpenAI-compatible API with a free tier. The
-  client uses only the Python standard library.
-- **Mock mode by default.** With no key, rule-based stand-ins return the same shapes through
-  the same checks. The app runs anywhere, and the tests are repeatable.
-- **One database copy per browser.** Visitors to the public demo never see each other's
-  changes, and Reset demo restores the seed.
-- **Keyword retrieval, not embeddings.** For a 41-clause lease, code picks up to 8 clauses that
-  share words with the question (with a small synonym list) and sends them plus every clause
-  title. That cut the prompt from about 12,700 to about 4,800 characters, which mattered for
-  Groq's free-tier limits, and it is tested on 30 example questions.
-- **Rate limits handled in code.** Identical prompts are answered from a cache; a busy model
-  falls back to the next one (gpt-oss-120b, then gpt-oss-20b); a short wait is retried once.
-- **Settings without weakening the rules.** A manager can change the three numbers within set
-  limits. The rules themselves, such as "the manager can never set Completed", are not settings.
+**How it connects to the bigger opportunity:** once the repair record is shared and trusted,
+the same record can carry fines (only with a supporting lease clause, checked before issue),
+lease answers (quoted word for word), repeat-issue reports for managers, move-out deposit
+disputes, and vendor performance.
 
-## 4. Where AI is used, and how its output is checked
+**Alternative I considered: a tenant-side evidence tool.** The Renter Evidence Ledger rebuilds
+the repair record after the fact from landlord emails, a portal page and photos, checks the
+landlord's claims against it, and exports a dispute packet. I did not choose it because it only
+helps once a dispute has started, and it depends on the tenant having kept everything. Fixing
+the record where it is created helps both sides earlier. (Parts of it carried over; section 8.)
+I also set aside a "Next Action" AI agent that would suggest the tenant's next step: in the
+portal, the next step comes from rules in code, and Leazy only surfaces it.
+
+## 5. Where AI, software and process change help
+
+- **Process change:** only the tenant confirms a repair; auto-confirm is labeled as such; a
+  fine needs a lease clause. These are policies a management company adopts.
+- **Conventional software:** statuses, deadlines, overdue flags, amounts, and checking every
+  quote word for word against its source (a small typo is forgiven, a different number never is).
+- **AI (open-source models, hosted on Groq):** language only, and code checks every output.
 
 | Feature | The model does | Code checks |
 |---|---|---|
-| Request intake | Drafts title, room, category, urgency, a missing-info prompt | Values outside the allowed lists are dropped; the tenant edits before submitting |
-| Repeat detection | Proposes an earlier request and a quote from it | Must be one of this unit's requests, and the quote must be found in it |
-| Ask my lease | Answers with clause quotes | Every quote is matched against the clause; no verified quote means "not covered" |
-| Fine check | Names the clause and quotes it | The quote must be in the lease and the quoted sentence must itself set a fine. The model never sees the amount; code compares it with the clause's maximum |
-| Fine explanation | Two plain sentences for the tenant | Any dollar amount not in the clause swaps it for a fixed template |
-| Leazy chat | Decides: problem, lease question or small talk | Routes to the features above, with the same checks |
+| Request intake | Drafts title, room, category, urgency | Values outside the allowed lists are dropped; the tenant edits before submitting |
+| Repeat detection | Proposes an earlier request and a quote from it | Must be this unit's request, and the quote must be found in it |
+| Ask my lease | Answers with clause quotes | Every quote matched against the lease; none verified means "Your lease doesn't cover this" |
+| Fine check | Names and quotes the clause | The quoted sentence must itself set a fine. The model never sees the amount; code compares it with the clause's maximum |
 
-**How I checked it**
+## 6. What I would need to learn, and when I would stop
 
-- **271 automated tests.** They cover every lifecycle transition, all four fine outcomes,
-  fabricated quotes being rejected, company isolation, the 30 retrieval questions, and the
-  Groq client's retry, cache and fallback. A scripted fake model stands in; tests never call Groq.
-- **Live runs on Groq.** Lease answers (rent, pests, entry, pets, subletting; gym and pool
-  correctly "not covered"), seven fine cases, and repeat detection.
-- **One live run found a real bug.** A $50 fine for a bike in the hallway came back
-  "supported" by clause 11. That clause bans bikes there, but its fine is for trash removal.
-  The fix is a code rule: a fine is supported only if the quoted sentence itself sets a fine.
-  Otherwise it is *vague* and the manager must pick and confirm a clause. A test now pins it.
-- **The browser demo was walked through** after each change, at desktop and phone widths.
+**Learn:** whether managers accept giving tenants the final word on repairs; how often tenants
+answer within a week; how often repairs really come back; how well clause-finding works on real
+leases; and which local rules (for example in Massachusetts) apply to fines and repair times.
 
-## 5. How I used AI to build it, and what I reused
+**I would decide it is not worth solving if** managers won't adopt it and tenants can't bring it
+on their own; if most tenants ignore the confirmation, so auto-confirm decides everything; or
+if most disputes turn out not to be about the record at all.
 
-I built it with an AI coding assistant. I made the product decisions (the pivot, the four
-promises, the AI/code split, the stack, the open-model choice) and reviewed the output through
-the tests, browser walkthroughs and live runs above.
+## 7. The prototype
 
-Reused from the Ledger prototype: `verify.py` (quote checking), the `llm.py` provider interface (extended
-with Groq), the `rules.yaml` pattern, and its synthetic photos and repair history, mapped into
-the seed data. The toy lease follows the clause topics and fine limits of a real Boston lease,
-rewritten with fictional names and no personal details. No other code was copied in.
+A FastAPI web app with a plain HTML/JS front end (no build step) and SQLite. Every visitor gets
+their own copy of a **synthetic** demo database. With no API key, AI answers are **simulated**
+and a yellow banner says so; the live deployment uses Groq's free tier.
 
-## 6. Implemented, mocked, deferred
+**Representative case (core workflow):** the manager marks "Fridge stains" completed with a
+note → its status becomes *Awaiting tenant confirmation*, not Completed → Leazy pops up for
+the tenant: "Is it fixed?" → the tenant answers *Not fixed* with a note → the request is
+*Disputed*, and the manager's Home shows it under "Tenant pushed back". A tenant typing "Water
+is dripping from the living room ceiling again after the rain" gets a drafted request linked to
+the earlier ceiling-leak request, with a button to reopen it.
 
-- **Implemented:** tenant and manager views; the full lifecycle with confirmation,
-  auto-confirm, overdue and reopen; lease-checked fines (blocked attempts are logged for the
-  manager only; tenants can question a fine); Ask my lease; repeat issues; Leazy for both
-  roles; manager Settings; demo login with hashed passwords; company isolation; live AI with
-  verification, fallback, caching and retry; public deployment.
+**Difficult and invalid inputs:** a $300 smoking fine is blocked (the clause's maximum is $100);
+"didn't shovel the steps" is blocked (no clause); "bike in the hallway" is *vague* (the clause
+bans bikes but sets no fine for them), so the manager must pick and confirm a clause; "Is there
+a gym?" gets "Your lease doesn't cover this"; a fabricated quote is rejected; and empty text,
+corrupt or oversized photos and out-of-range settings get clear errors.
+
+**How I checked it:** 271 automated tests with a scripted fake model (they never call Groq);
+live Groq runs of lease answers, seven fine cases and repeat detection; and browser
+walkthroughs at desktop and phone widths. One live run found a real bug: the bike fine came back
+"supported". The fix is the code rule above, now pinned by a test.
+
+## 8. AI use, reuse, and what is implemented, mocked or deferred
+
+I used an AI coding assistant to write the code. I made the product decisions (the problem, the
+four promises, the AI/code split, the stack, the open-model choice) and checked its output with
+the tests, live runs and walkthroughs above. **Reused** from the Ledger prototype: `verify.py`,
+the `llm.py` provider interface (extended with Groq), the `rules.yaml` pattern, and its synthetic
+photos and repair history. The toy lease follows the clause topics and fine limits of a real
+Boston lease, rewritten with fictional names and no personal details.
+
+- **Implemented:** tenant and manager views, the full repair lifecycle, lease-checked fines,
+  Ask my lease, repeat issues, Leazy for both roles, manager Settings, demo login, public deploy.
 - **Mocked:** AI answers when no key is set; the demo date is fixed at 2026-12-20.
-- **Deferred:** lease upload, real accounts and sign-up, email or SMS notifications,
-  embedding retrieval, local housing law checks, and "Import history" from landlord emails
-  (the prototype's pipeline, which still runs and is tested).
+- **Deferred:** lease upload, real accounts, email/SMS notifications, embedding retrieval,
+  local-law checks, importing history from landlord emails.
 
-## 7. What I would investigate next
+## 9. What I would investigate next
 
-1. **Repeat detection recall:** live, it linked 3 of 4 rewordings of the same leak. Measure
-   recall and false links on real rewordings before adding embeddings or a second check.
-2. **Lease upload:** PDF to numbered clauses, code extracts each maximum fine, the manager confirms.
-3. **Local law:** check fines, entry notices and repair times against state rules, not only the lease.
-4. **Auto-confirm in practice:** response rates within 7 days, and whether a reminder helps.
-5. **Model choice:** compare open models on the fine and lease checks for accuracy, speed and
-   rate-limit headroom.
+Repeat-detection recall (live, it linked 3 of 4 rewordings of the same leak); turning a real
+PDF lease into clauses with code-extracted fine limits; local-law checks; real confirmation
+rates and whether a reminder helps; and comparing open models on accuracy, speed and rate limits.
 
-## 8. Time spent
+## 10. Time spent
 
 Problem statement decision 30 min · Backend 2 hr · Front-end design and deployment 1 hr 30 min ·
 Final checks 15 min.
